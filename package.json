@@ -1,0 +1,1 @@
+{"name":"paea-les-lieux-et-le-temps","private":true,"type":"module","scripts":{"dev":"astro dev","check:data":"node scripts/check-data.mjs","build":"npm run check:data && astro build && pagefind --site dist","preview":"astro preview"},"dependencies":{"astro":"7.5.2","pagefind":"1.6.0"}}

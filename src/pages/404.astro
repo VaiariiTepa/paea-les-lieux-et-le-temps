@@ -1,0 +1,4 @@
+---
+import Shell from '../layouts/Shell.astro';import {path} from '../lib';
+---
+<Shell title="Page introuvable"><section class="page-head"><p class="eyebrow">404 / CHEMIN INTERROMPU</p><h1>Ce chemin s’arrête ici.</h1><p class="lead">Ce lien n’est pas disponible. Tu peux reprendre par les quartiers ou lancer une recherche.</p><div class="reading-actions"><a class="cta" href={path('explorer/')}>Voir les quartiers</a><a class="secondary" href={path('recherche/')}>Rechercher</a></div></section></Shell>

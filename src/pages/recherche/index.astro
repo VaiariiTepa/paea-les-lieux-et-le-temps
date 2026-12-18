@@ -1,0 +1,34 @@
+---
+import Shell from '../../layouts/Shell.astro';import {data,district,path,theme} from '../../lib';
+const index=data.stories.map(s=>({...s,aliases:district(s.neighborhood)?.aliases??[],place:district(s.neighborhood)?.name??'Lieu non localisé',themeLabel:theme(s.theme)?.name,url:path('recits/'+s.id+'/')}));
+---
+<Shell title="Rechercher" section="recherche">
+<header class="page-head"><p class="eyebrow">INDEX DE L’ATLAS</p><h1>Rechercher</h1><p class="lead">Tape un nom de lieu, un thème ou un mot du récit, avec ou sans macron ou ʻokina.</p></header>
+<form method="get" class="panel search-form" role="search" action={path('recherche/')}>
+<div class="search-main"><label for="q">Qu’est-ce que tu cherches ?</label><input type="search" id="q" name="q" placeholder="Ex. Maraʻa, école, trucks"></div>
+<div><label for="lieu">Quartier</label><select id="lieu" name="lieu"><option value="">Tous les quartiers</option>{data.neighborhoods.map(n=><option value={n.id}>{n.name}</option>)}<option value="non-localise">Non localisé</option></select></div>
+<div><label for="sujet">Thème</label><select id="sujet" name="sujet"><option value="">Tous les thèmes</option>{data.themes.map(t=><option value={t.id}>{t.name}</option>)}</select></div>
+<button class="cta" type="submit">Chercher</button><button class="secondary" type="reset">Effacer les filtres</button>
+</form>
+<p id="search-status" role="status" aria-live="polite">Tous les récits de démonstration.</p>
+<div id="search-results" class="story-grid">{index.map(s=><article class="story" data-id={s.id}><div class="meta"><span>{s.place}</span><span>{s.period}</span></div><h3><a href={s.url}>{s.title}</a></h3><p>{s.summary}</p></article>)}</div>
+<p id="search-empty" hidden>Aucun résultat. Essaie un mot plus court ou enlève un filtre.</p>
+<noscript><p>La recherche nécessite JavaScript. La liste complète reste disponible ci-dessus.</p></noscript>
+<script type="application/json" id="search-data" set:html={JSON.stringify(index).replace(/</g,'\\u003c')}></script>
+<script>
+const index=JSON.parse(document.getElementById('search-data')?.textContent||'[]');const q=document.querySelector<HTMLInputElement>('#q')!;const lieu=document.querySelector<HTMLSelectElement>('#lieu')!;const sujet=document.querySelector<HTMLSelectElement>('#sujet')!;const form=q.form!;const status=document.getElementById('search-status')!;const empty=document.getElementById('search-empty')!;const cards=[...document.querySelectorAll<HTMLElement>('[data-id]')];
+const normalize=(s:string)=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[ʻ’'ʼ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+let rev=0;let pf:Promise<any>|undefined;
+function getIndex(){const url=document.documentElement.dataset.base+'pagefind/pagefind.js';return pf??=import(/* @vite-ignore */ url).catch(()=>null);}
+async function render(){
+ const turn=++rev;const raw=q.value.trim();const tokens=normalize(raw).split(' ').filter(Boolean);let rank=new Map<string,number>();
+ if(tokens.length){const p=await getIndex();if(p&&turn===rev){try{const res=await p.search(raw);const rows=await Promise.all(res.results.slice(0,50).map(async (r:any,i:number)=>[new URL((await r.data()).url,location.href).pathname,i] as const));rank=new Map(rows);}catch{}}}
+ if(turn!==rev)return;
+ const filtered=index.filter((s:any)=>(!lieu.value||(s.neighborhood||'non-localise')===lieu.value)&&(!sujet.value||s.theme===sujet.value)&&(!tokens.length||tokens.every(t=>normalize([s.title,s.summary,s.place,s.aliases.join(' '),s.themeLabel,...s.body].join(' ')).includes(t))||rank.has(s.url)));
+ filtered.sort((a:any,b:any)=>(rank.get(a.url)??99)-(rank.get(b.url)??99));const ids=new Set(filtered.map((s:any)=>s.id));cards.forEach(c=>c.hidden=!ids.has(c.dataset.id));for(const s of filtered){const c=cards.find(x=>x.dataset.id===s.id);if(c)c.parentElement?.append(c);}status.textContent=filtered.length+' récit(s) de démonstration';empty.hidden=Boolean(filtered.length);
+}
+function read(){const u=new URL(location.href);q.value=u.searchParams.get('q')||'';lieu.value=u.searchParams.get('lieu')||'';sujet.value=u.searchParams.get('sujet')||'';render();}
+function write(){const u=new URL(location.href);for(const el of [q,lieu,sujet]){if(el.value)u.searchParams.set(el.name,el.value);else u.searchParams.delete(el.name);}if(u.href!==location.href)history.pushState({},'',u);render();}
+form.addEventListener('submit',e=>{e.preventDefault();write();});form.addEventListener('reset',e=>{e.preventDefault();q.value='';lieu.value='';sujet.value='';write();q.focus();});lieu.addEventListener('change',write);sujet.addEventListener('change',write);addEventListener('popstate',read);read();
+</script>
+</Shell>

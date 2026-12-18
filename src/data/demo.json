@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "mode": "demo",
+  "neighborhoods": [
+    {
+      "id": "tiapa",
+      "name": "Tiapa",
+      "tag": "Déplacements et vie quotidienne",
+      "description": "Point de départ du parcours d’essai sur les déplacements et le chemin de l’école. Sa position sur ce diorama est indicative, pas géographique.",
+      "x": 29,
+      "y": 64,
+      "color": "#bd6249",
+      "aliases": []
+    },
+    {
+      "id": "papehue",
+      "name": "Papehue",
+      "tag": "Eau et cadre de vie",
+      "description": "Une porte d’entrée pour essayer une lecture sur l’eau et une autre sur les lieux où l’on se retrouve. Les cartes présentées sont des maquettes.",
+      "x": 70,
+      "y": 36,
+      "color": "#39786b",
+      "aliases": []
+    },
+    {
+      "id": "maraa",
+      "name": "Maraʻa",
+      "tag": "Lieux et mémoire",
+      "description": "Un repère pour tester la recherche d’un nom avec ou sans ʻokina et la présentation de deux versions d’un souvenir.",
+      "x": 58,
+      "y": 68,
+      "color": "#7a587d",
+      "aliases": ["Maraa", "Mara'a"]
+    }
+  ],
+  "themes": [
+    {
+      "id": "transports",
+      "name": "Routes et déplacements",
+      "icon": "🚌",
+      "description": "Relier une histoire de trajet à une pièce et à la limite de ce qu’elle montre."
+    },
+    {
+      "id": "ecoles",
+      "name": "Écoles et transmission",
+      "icon": "📚",
+      "description": "Suivre les gestes, les souvenirs et les parcours du quotidien."
+    },
+    {
+      "id": "eau",
+      "name": "Eau et paysages",
+      "icon": "💧",
+      "description": "Lire un paysage sans confondre un dessin, une mesure et un souvenir."
+    },
+    {
+      "id": "memoire",
+      "name": "Lieux et mémoire",
+      "icon": "🪶",
+      "description": "Chercher les noms, leurs graphies et les endroits que l’on ne peut pas encore situer."
+    }
+  ],
+  "stories": [
+    {
+      "id": "le-bruit-des-trucks",
+      "title": "Le bruit des trucks",
+      "summary": "Un récit d’essai pour distinguer un itinéraire sur le papier d’un trajet réellement effectué.",
+      "body": [
+        "Dans cette scène fictive, on attend au bord de la route. Un truck approche. Le bruit du moteur arrive avant l’image : c’est le début d’un trajet imaginé, non le récit d’un témoin de Tiapa.",
+        "Le tableau de démonstration placé à côté du récit donne un itinéraire prévu. Même si une telle pièce était authentique, elle ne permettrait pas, seule, de savoir à quelle heure un véhicule est réellement passé ou combien de personnes sont montées.",
+        "Dans un récit historique publié, la page exacte du document serait citée ici. Un souvenir daté et attribué, s’il est diffusable, pourrait compléter l’itinéraire sans parler à la place de tous les passagers."
+      ],
+      "neighborhood": "tiapa",
+      "theme": "transports",
+      "year": 1977,
+      "period": "1977 · date d’essai",
+      "proof": "Scénario d’essai",
+      "sources": [
+        {
+          "title": "Tableau d’itinéraires simulé",
+          "kind": "Pièce fictive",
+          "note": "Exemple de distinction entre un trajet prévu et un trajet observé. Aucun chiffre ni horaire historique n’est fourni.",
+          "locator": "Maquette · tableau 1"
+        },
+        {
+          "title": "Règle de lecture de la démonstration",
+          "kind": "Note de méthode",
+          "note": "Une annonce de passage et une observation sont deux types d’information distincts."
+        }
+      ]
+    },
+    {
+      "id": "un-cahier-sur-le-chemin",
+      "title": "Un cahier sur le chemin",
+      "summary": "Un exercice de lecture où l’on remonte d’un souvenir d’école à la phrase qui le rapporte.",
+      "body": [
+        "Dans une scène inventée, un enfant serre son cahier contre lui pour traverser une averse. La scène ne donne ni nom d’élève, ni nom d’enseignant, ni emplacement d’établissement.",
+        "Le témoignage d’exemple se souvient du chemin, mais ne donne pas l’année. Le cadrage de période reste un repère de navigation dans la maquette, pas une datation de ce trajet."
+      ],
+      "neighborhood": "tiapa",
+      "theme": "ecoles",
+      "year": 1992,
+      "period": "Années 1990 · période d’essai",
+      "proof": "Témoignage simulé",
+      "sources": [
+        {
+          "title": "Extrait pédagogique inventé",
+          "kind": "Témoignage fictif",
+          "note": "Texte de démonstration, écrit pour la maquette ; aucun entretien réel ni mineur identifiable.",
+          "locator": "Maquette · extrait A"
+        }
+      ]
+    },
+    {
+      "id": "leau-dans-la-vallee",
+      "title": "L’eau dans la vallée",
+      "summary": "Une lecture d’essai du paysage : savoir où une illustration s’arrête et où une mesure commencerait.",
+      "body": [
+        "Sur le dessin de démonstration, la pluie descend des hauteurs et rejoint le bas de la vallée. Le relief est stylisé : ni l’origine d’un cours d’eau ni son trajet réel ne sont établis par ce dessin.",
+        "Le panneau de preuve explique ce qui permettrait de passer du décor au fait : un document daté, un emplacement vérifiable et, pour une mesure, son unité et son contexte."
+      ],
+      "neighborhood": "papehue",
+      "theme": "eau",
+      "year": 2004,
+      "period": "2004 · date d’essai",
+      "proof": "Scénario d’essai",
+      "sources": [
+        {
+          "title": "Croquis de lecture d’un paysage",
+          "kind": "Schéma fictif",
+          "note": "Le croquis sert à la navigation. Il ne prouve ni une crue, ni un aménagement, ni un itinéraire.",
+          "locator": "Maquette · schéma 1"
+        }
+      ]
+    },
+    {
+      "id": "lieu-de-rendez-vous",
+      "title": "Un lieu pour se retrouver",
+      "summary": "Un récit d’essai sur la différence entre un emplacement de rencontre et un lieu identifié avec certitude.",
+      "body": [
+        "Dans la maquette, deux personnes cherchent un endroit pour se retrouver après le travail. L’une le décrit par son accès, l’autre par un objet visible de loin.",
+        "Des descriptions compatibles ne suffisent pas à placer une épingle sur une parcelle. Dans la version historique, le lien au quartier pourrait rester établi sans que l’adresse le soit."
+      ],
+      "neighborhood": "papehue",
+      "theme": "memoire",
+      "year": 2012,
+      "period": "2012 · date d’essai",
+      "proof": "Hypothèse simulée",
+      "sources": [
+        {
+          "title": "Deux descriptions de repère",
+          "kind": "Énoncés fictifs",
+          "note": "Les deux phrases de l’exercice n’identifient aucun emplacement réel. Elles montrent deux manières de désigner un lieu."
+        }
+      ]
+    },
+    {
+      "id": "le-nom-sur-la-carte",
+      "title": "Le nom sur la carte",
+      "summary": "Un exemple pour trouver Maraʻa même quand le clavier ne permet pas de saisir l’ʻokina.",
+      "body": [
+        "Tape « Maraa » dans la recherche : la maquette peut proposer Maraʻa en conservant sa graphie à l’écran. Cette aide ne dit pas que tous les noms écrits sans apostrophe désignent le même lieu.",
+        "Dans le corpus historique, une variante est rattachée à sa source, et les graphies anciennes sont conservées dans les citations. Les variantes proposées ici servent uniquement à tester l’interface."
+      ],
+      "neighborhood": "maraa",
+      "theme": "memoire",
+      "year": null,
+      "period": "Date indéterminée",
+      "proof": "Exemple de recherche",
+      "sources": [
+        {
+          "title": "Jeu d’essai des graphies",
+          "kind": "Note de méthode",
+          "note": "Les variantes de saisie illustrent le comportement du moteur. Ce ne sont ni des attestations historiques ni des équivalences toponymiques exhaustives."
+        }
+      ]
+    },
+    {
+      "id": "un-repere-sans-adresse",
+      "title": "Un repère sans adresse",
+      "summary": "Le récit reste consultable même si ni sa date ni sa position ne peuvent être fixées.",
+      "body": [
+        "Un lieu est évoqué dans une phrase inventée sans numéro, sans carte et sans nom de quartier. D’autres personnes pourraient employer la même description pour un autre endroit.",
+        "L’application ne dessine pas d’épingle au hasard. Ce récit de démonstration reste visible dans la liste des lieux non localisés et dans la recherche générale."
+      ],
+      "neighborhood": null,
+      "theme": "memoire",
+      "year": null,
+      "period": "Date indéterminée",
+      "proof": "Localisation non établie",
+      "sources": [
+        {
+          "title": "Phrase de repérage inventée",
+          "kind": "Pièce fictive",
+          "note": "Exemple d’information insuffisante. Elle ne permet d’attribuer ni quartier, ni date, ni coordonnées."
+        }
+      ]
+    }
+  ]
+}

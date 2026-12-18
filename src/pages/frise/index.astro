@@ -1,0 +1,15 @@
+---
+import Shell from '../../layouts/Shell.astro';import {data,path,district} from '../../lib';
+const chrono=[...data.stories].sort((a,b)=>(a.year??Infinity)-(b.year??Infinity));
+---
+<Shell title="Les époques" section="frise">
+<header class="page-head"><p class="eyebrow">02 / LE TEMPS</p><h1>Les époques</h1><p class="lead">Feuillette les jalons, des plus anciens aux plus récents. Les entrées sans date restent visibles à part.</p></header>
+<div class="panel filterbar"><label for="periode">Période de démonstration</label><select id="periode"><option value="">Toutes les dates</option><option value="avant">Avant 1970</option><option value="apres">1970 et après</option><option value="sans">Date non déterminée</option></select><output id="chrono-count" aria-live="polite"></output></div>
+<ol class="timeline">{chrono.map(s=><li data-period={s.year==null?'sans':s.year<1970?'avant':'apres'}><span class="timeline-period">{s.period}</span><h2><a href={path('recits/'+s.id+'/')}>{s.title}</a></h2><p>{district(s.neighborhood)?.name??'Lieu non localisé'} · {s.summary}</p></li>)}</ol><p id="chrono-empty" hidden>Aucun jalon pour cette période. Choisis une autre période pour continuer.</p>
+<script>
+const select=document.querySelector<HTMLSelectElement>('#periode');const output=document.getElementById('chrono-count');
+function show(){let count=0;document.querySelectorAll<HTMLElement>('[data-period]').forEach(e=>{e.hidden=Boolean(select?.value&&e.dataset.period!==select.value);if(!e.hidden)count++;});if(output)output.textContent=count+' jalon(s)';const empty=document.getElementById('chrono-empty');if(empty)empty.hidden=count>0;}
+function restore(){const v=new URL(location.href).searchParams.get('periode')||'';if(select)select.value=['avant','apres','sans'].includes(v)?v:'';show();}
+select?.addEventListener('change',()=>{const url=new URL(location.href);if(select.value)url.searchParams.set('periode',select.value);else url.searchParams.delete('periode');history.pushState({},'',url);show();});addEventListener('popstate',restore);restore();
+</script>
+</Shell>

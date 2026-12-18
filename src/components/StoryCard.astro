@@ -1,0 +1,10 @@
+---
+import {path,district,theme} from '../lib';
+const {story}=Astro.props;
+---
+<article class="story" data-story-card>
+<div class="meta"><span>{district(story.neighborhood)?.name ?? 'Lieu non localisé'}</span><span>{story.period}</span></div>
+<h3><a id={'lien-'+story.id} data-return-id={story.id} href={path('recits/'+story.id+'/')}>{story.title}</a></h3>
+<p>{story.summary}</p>
+<div class="card-foot"><span>{theme(story.theme)?.name}</span><span aria-hidden="true">→</span></div>
+</article>

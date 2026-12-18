@@ -1,2 +1,22 @@
-# paea-les-lieux-et-le-temps
-Prototype indépendant de l’atlas de Paea : cartes, frise et récits de démonstration. Aucun corpus historique privé.
+# Paea, les lieux et le temps
+
+Prototype indépendant, sans base de données, sans compte ni PWA. **Les récits et pièces d’essai sont fictifs**, même si les noms de quartiers servent de repères. Ne pas citer ces contenus comme des faits historiques.
+
+## Vérifier et lancer
+- Node.js 24 et npm.
+- `npm ci`
+- `node --test tests/check-data.test.mjs`
+- `npm run build`
+- `npm run preview -- --host 127.0.0.1`, puis ouvrir `/paea-les-lieux-et-le-temps/`.
+- Ouvrir la racine d'un serveur statique avec `PAEA_BASE=/ npm run build`.
+- Pour Pages, utiliser le bon sous-chemin dans `PAEA_BASE`. Le workflow construit un paquet statique et ne reçoit aucune base privée.
+
+## Direction et corpus
+Tactile Diorama Studio : palette et principes UI repris ; SVG dessinés pour le prototype. Aucun fichier extrait du ZIP, archive privée ou réplique du corpus. L'index Pagefind est généré exclusivement à partir des pages de récits de démonstration. Si l'index est indisponible, recherche sur le petit export local et navigation statique restent accessibles.
+
+Toute intégration réelle requiert un schéma d'export public versionné distinct, la revue de chaque fait et référence et la vérification des droits. Le validateur courant accepte intentionnellement uniquement la démonstration et ne vaut pas audit des droits.
+
+Pour signaler un défaut du prototype, noter la route, la taille d'écran et les étapes de reproduction.
+
+## Publication active : GitHub Pages
+Le dossier docs/ contient la version statique livrée. Dans Settings → Pages, choisir Deploy from a branch, puis main et /docs. Le workflow facultatif est fourni séparément dans examples/. Ne jamais ajouter de corpus ou d’actifs privés au dépôt.

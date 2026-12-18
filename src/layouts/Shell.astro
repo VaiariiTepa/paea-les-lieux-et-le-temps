@@ -1,0 +1,37 @@
+---
+import {path} from '../lib';
+import '../styles/atlas.css';
+const {title='Paea, les lieux et le temps',section='',index=false}=Astro.props;
+const links=[['explorer/','Quartiers','explorer'],['frise/','Époques','frise'],['themes/','Thèmes','themes'],['recherche/','Rechercher','recherche']];
+---
+<!doctype html>
+<html lang="fr" data-base={path()}>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Prototype d’exploration patrimoniale de Paea, par lieux, époques et histoires. Contenus de démonstration.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
+<title>{title} · Paea</title>
+<script is:inline>try{const t=localStorage.getItem('paea-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top"><div class="wrap top-inner">
+<a href={path()} class="brand"><span class="seal" aria-hidden="true">✣</span><span><strong>Paea</strong><small>Les lieux et le temps</small></span></a>
+<nav aria-label="Navigation principale">{links.map(([p,label,key])=><a href={path(p)} aria-current={section===key?'page':undefined}>{label}</a>)}</nav>
+<button id="theme-toggle" class="theme" type="button" aria-label="Mode nuit" aria-pressed="false"><span aria-hidden="true">☾</span></button>
+</div></header>
+<main id="contenu" class="wrap" tabindex="-1" data-pagefind-body={index?true:undefined}>
+<aside class="demo" data-pagefind-ignore><span aria-hidden="true">◆</span> Prototype · contenus de démonstration, pas des faits historiques</aside>
+<slot/>
+</main>
+<footer data-pagefind-ignore><div class="wrap footer-inner"><p><strong>Paea Voyages à travers le temps</strong><br><small>Prototype indépendant · Faufaa Tumu no Paea</small></p><a href={path('methode/')}>Méthode et crédits</a></div></footer>
+<script>
+const html=document.documentElement;
+const toggle=document.querySelector<HTMLButtonElement>('#theme-toggle');
+const matcher=matchMedia('(prefers-color-scheme: dark)');
+function label(){const on=html.dataset.theme ? html.dataset.theme==='dark' : matcher.matches;toggle?.setAttribute('aria-pressed',String(on));if(toggle){const glyph=toggle.querySelector('span');if(glyph)glyph.textContent=on?'☀':'☾';}}
+toggle?.addEventListener('click',()=>{let n=toggle.getAttribute('aria-pressed')==='true'?'light':'dark';html.dataset.theme=n;try{localStorage.setItem('paea-theme',n)}catch{}label();});
+matcher.addEventListener('change',label);label();
+</script>
+</body></html>
