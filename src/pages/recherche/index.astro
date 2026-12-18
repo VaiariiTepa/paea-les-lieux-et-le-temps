@@ -1,34 +1,171 @@
 ---
 import Shell from '../../layouts/Shell.astro';import {data,district,path,theme} from '../../lib';
-const index=data.stories.map(s=>({...s,aliases:district(s.neighborhood)?.aliases??[],place:district(s.neighborhood)?.name??'Lieu non localisé',themeLabel:theme(s.theme)?.name,url:path('recits/'+s.id+'/')}));
+const index=data.stories.map(s=>({
+  id:s.id,title:s.title,summary:s.summary,period:s.period,
+  district:s.neighborhood??'non-localise',place:district(s.neighborhood)?.name??'Lieu non localisé',
+  aliases:(district(s.neighborhood)?.aliases??[]).join(' · '),
+  theme:s.theme,themeLabel:theme(s.theme)?.name??'Autre thème',url:path('recits/'+s.id+'/')
+}));
 ---
 <Shell title="Rechercher" section="recherche">
-<header class="page-head"><p class="eyebrow">INDEX DE L’ATLAS</p><h1>Rechercher</h1><p class="lead">Tape un nom de lieu, un thème ou un mot du récit, avec ou sans macron ou ʻokina.</p></header>
-<form method="get" class="panel search-form" role="search" action={path('recherche/')}>
-<div class="search-main"><label for="q">Qu’est-ce que tu cherches ?</label><input type="search" id="q" name="q" placeholder="Ex. Maraʻa, école, trucks"></div>
-<div><label for="lieu">Quartier</label><select id="lieu" name="lieu"><option value="">Tous les quartiers</option>{data.neighborhoods.map(n=><option value={n.id}>{n.name}</option>)}<option value="non-localise">Non localisé</option></select></div>
-<div><label for="sujet">Thème</label><select id="sujet" name="sujet"><option value="">Tous les thèmes</option>{data.themes.map(t=><option value={t.id}>{t.name}</option>)}</select></div>
-<button class="cta" type="submit">Chercher</button><button class="secondary" type="reset">Effacer les filtres</button>
+<header class="page-head"><p class="eyebrow">INDEX DE L’ATLAS</p><h1>Rechercher</h1><p class="lead">Un quartier, un thème ou un mot du récit.</p></header>
+<form id="atlas-search" method="get" class="panel search-form search-tool" role="search" aria-label="Chercher dans les récits" action={path('recherche/')} hidden>
+  <label for="q">Chercher un nom ou un mot</label>
+  <div class="search-row"><input type="search" id="q" name="q" maxlength="160" placeholder="Ex. Maraʻa, école, trucks" aria-describedby="search-tip"/><button class="cta" type="submit">Chercher</button></div>
+  <p id="search-tip" class="search-tip">Avec ou sans macron ou ʻokina.</p>
+  <details id="refinements">
+    <summary>Affiner par quartier ou thème <span id="filters-badge" hidden></span></summary>
+    <div class="filter-fields">
+      <div><label for="lieu">Quartier</label><select id="lieu" name="lieu"><option value="">Tous les quartiers</option>{data.neighborhoods.map(n=><option value={n.id}>{n.name}</option>)}<option value="non-localise">Non localisé</option></select></div>
+      <div><label for="sujet">Thème</label><select id="sujet" name="sujet"><option value="">Tous les thèmes</option>{data.themes.map(t=><option value={t.id}>{t.name}</option>)}</select></div>
+    </div>
+  </details>
+  <div id="active-search" class="active-search" hidden><span id="filter-summary"></span><button class="secondary" type="reset">Effacer les filtres</button></div>
 </form>
-<p id="search-status" role="status" aria-live="polite">Tous les récits de démonstration.</p>
-<div id="search-results" class="story-grid">{index.map(s=><article class="story" data-id={s.id}><div class="meta"><span>{s.place}</span><span>{s.period}</span></div><h3><a href={s.url}>{s.title}</a></h3><p>{s.summary}</p></article>)}</div>
-<p id="search-empty" hidden>Aucun résultat. Essaie un mot plus court ou enlève un filtre.</p>
-<noscript><p>La recherche nécessite JavaScript. La liste complète reste disponible ci-dessus.</p></noscript>
-<script type="application/json" id="search-data" set:html={JSON.stringify(index).replace(/</g,'\\u003c')}></script>
+<h2 id="result-title" class="result-heading" tabindex="-1">Récits de démonstration</h2>
+<p id="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
+<p id="search-limited" hidden>Le texte intégral ne répond pas. Les titres et résumés restent consultables.</p>
+<div id="search-results" class="story-grid" aria-busy="false">{index.map(s=><article class="story" data-id={s.id} data-district={s.district} data-theme={s.theme} data-theme-label={s.themeLabel} data-aliases={s.aliases}><div class="meta"><span class="search-place">{s.place}</span><span>{s.period}</span></div><h3><a href={s.url}>{s.title}</a></h3><p class="search-description">{s.summary}</p></article>)}</div>
+<div id="search-empty" class="panel search-empty" hidden><p>Aucun résultat. Essaie un mot plus court ou un autre quartier.</p><a href={path('explorer/')}>Explorer les quartiers</a></div>
+<button id="more-body-results" class="secondary" type="button" hidden>Voir plus de résultats</button>
+<noscript><p>La recherche demande JavaScript. Tous les récits restent accessibles ci-dessous ou depuis <a href={path('explorer/')}>les quartiers</a>.</p></noscript>
 <script>
-const index=JSON.parse(document.getElementById('search-data')?.textContent||'[]');const q=document.querySelector<HTMLInputElement>('#q')!;const lieu=document.querySelector<HTMLSelectElement>('#lieu')!;const sujet=document.querySelector<HTMLSelectElement>('#sujet')!;const form=q.form!;const status=document.getElementById('search-status')!;const empty=document.getElementById('search-empty')!;const cards=[...document.querySelectorAll<HTMLElement>('[data-id]')];
-const normalize=(s:string)=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[ʻ’'ʼ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-let rev=0;let pf:Promise<any>|undefined;
-function getIndex(){const url=document.documentElement.dataset.base+'pagefind/pagefind.js';return pf??=import(/* @vite-ignore */ url).catch(()=>null);}
-async function render(){
- const turn=++rev;const raw=q.value.trim();const tokens=normalize(raw).split(' ').filter(Boolean);let rank=new Map<string,number>();
- if(tokens.length){const p=await getIndex();if(p&&turn===rev){try{const res=await p.search(raw);const rows=await Promise.all(res.results.slice(0,50).map(async (r:any,i:number)=>[new URL((await r.data()).url,location.href).pathname,i] as const));rank=new Map(rows);}catch{}}}
- if(turn!==rev)return;
- const filtered=index.filter((s:any)=>(!lieu.value||(s.neighborhood||'non-localise')===lieu.value)&&(!sujet.value||s.theme===sujet.value)&&(!tokens.length||tokens.every(t=>normalize([s.title,s.summary,s.place,s.aliases.join(' '),s.themeLabel,...s.body].join(' ')).includes(t))||rank.has(s.url)));
- filtered.sort((a:any,b:any)=>(rank.get(a.url)??99)-(rank.get(b.url)??99));const ids=new Set(filtered.map((s:any)=>s.id));cards.forEach(c=>c.hidden=!ids.has(c.dataset.id));for(const s of filtered){const c=cards.find(x=>x.dataset.id===s.id);if(c)c.parentElement?.append(c);}status.textContent=filtered.length+' récit(s) de démonstration';empty.hidden=Boolean(filtered.length);
+import { normalizeSearch, pagefindStoryId, rankStories, readSearchState, searchUrl } from '../../search.mjs';
+type SearchResult = { data(): Promise<{url:string}> };
+type Pagefind = { options(options:{baseUrl:string}): Promise<void>; search(query:string):Promise<{results:SearchResult[]}> };
+const form=document.querySelector<HTMLFormElement>('#atlas-search')!;
+const q=document.querySelector<HTMLInputElement>('#q')!;
+const lieu=document.querySelector<HTMLSelectElement>('#lieu')!;
+const sujet=document.querySelector<HTMLSelectElement>('#sujet')!;
+const details=document.querySelector<HTMLDetailsElement>('#refinements')!;
+const status=document.getElementById('search-status')!;
+const empty=document.getElementById('search-empty')!;
+const limited=document.getElementById('search-limited')!;
+const more=document.getElementById('more-body-results')!;
+const results=document.getElementById('search-results')!;
+const active=document.getElementById('active-search')!;
+const badge=document.getElementById('filters-badge')!;
+const label=document.getElementById('filter-summary')!;
+const cards=[...results.querySelectorAll<HTMLElement>('[data-id]')].map(element=>({
+  element, id:element.dataset.id, district:element.dataset.district, theme:element.dataset.theme,
+  themeLabel:element.dataset.themeLabel, aliases:element.dataset.aliases,
+  title:element.querySelector('h3')?.textContent?.trim(),
+  summary:element.querySelector('.search-description')?.textContent,
+  place:element.querySelector('.search-place')?.textContent
+}));
+const root=document.documentElement.dataset.base||'/';
+const validDistricts=Array.from(lieu.options,o=>o.value);
+const validThemes=Array.from(sujet.options,o=>o.value);
+const stateFromControls=()=>({query:q.value.trim().slice(0,160),district:lieu.value,theme:sujet.value});
+let revision=0;
+let pageSize=24;
+let pagefind:Promise<Pagefind>|undefined;
+function load() {
+  if (!pagefind) {
+    const url=new URL(root+'pagefind/pagefind.js', location.origin).href;
+    pagefind=import(/* @vite-ignore */ url).then(async (p:Pagefind)=>{await p.options({ baseUrl:root });return p;}).catch(error=>{pagefind=undefined;throw error;});
+  }
+  return pagefind;
 }
-function read(){const u=new URL(location.href);q.value=u.searchParams.get('q')||'';lieu.value=u.searchParams.get('lieu')||'';sujet.value=u.searchParams.get('sujet')||'';render();}
-function write(){const u=new URL(location.href);for(const el of [q,lieu,sujet]){if(el.value)u.searchParams.set(el.name,el.value);else u.searchParams.delete(el.name);}if(u.href!==location.href)history.pushState({},'',u);render();}
-form.addEventListener('submit',e=>{e.preventDefault();write();});form.addEventListener('reset',e=>{e.preventDefault();q.value='';lieu.value='';sujet.value='';write();q.focus();});lieu.addEventListener('change',write);sujet.addEventListener('change',write);addEventListener('popstate',read);read();
+async function fullText(query:string, limit:number) {
+  const p=await load();
+  const folded=normalizeSearch(query);
+  let full=await p.search(query);
+  if(!full.results.length&&folded!==query.toLowerCase()) full=await p.search(folded);
+  const fragmentRanks=new Map<string,number>();
+  const fragments=await Promise.allSettled(full.results.slice(0,limit).map(r=>r.data()));
+  fragments.forEach((item,i)=>{
+    if(item.status!=='fulfilled')return;
+    const id=pagefindStoryId(item.value.url,location.origin,root);
+    if(id&&!fragmentRanks.has(id))fragmentRanks.set(id,i);
+  });
+  return { ranks:fragmentRanks, total:full.results.length, incomplete:fragments.some(x=>x.status==='rejected') };
+}
+async function bounded<T>(promise:Promise<T>):Promise<T> {
+  let timer:number|undefined;
+  try{return await Promise.race([promise,new Promise<never>((_,reject)=>{timer=window.setTimeout(()=>reject(new Error('Délai de réponse de la recherche')),3500);})]);}
+  finally{window.clearTimeout(timer);}
+}
+function display(state:ReturnType<typeof stateFromControls>, bodyRanks:Map<string,number>, loading:boolean) {
+  const ranked=rankStories(cards,state,bodyRanks);
+  const matches=new Set(ranked.map(card=>card.id));
+  for(const card of cards)card.element.hidden=!matches.has(card.id);
+  ranked.forEach((card,index)=>{
+    const current=results.children[index];
+    if (current!==card.element) results.insertBefore(card.element,current??null);
+  });
+  status.textContent=loading?'Recherche dans les récits…':ranked.length===0?'Aucun résultat.':ranked.length===1?'1 récit':`${ranked.length} récits`;
+  empty.hidden=loading||ranked.length>0;
+}
+async function render() {
+  const turn=++revision, state=stateFromControls();
+  const count=Number(Boolean(state.district))+Number(Boolean(state.theme));
+  const activeLabels=[state.district?lieu.selectedOptions[0]?.textContent:'',state.theme?sujet.selectedOptions[0]?.textContent:''].filter(Boolean);
+  active.hidden=!state.query&&!count;
+  badge.hidden=!count;
+  badge.textContent=count?String(count):'';
+  label.textContent=activeLabels.length?activeLabels.join(' · '):state.query?'Recherche : '+state.query:'';
+  more.hidden=true;
+  limited.hidden=true;
+  const needsBody=Boolean(normalizeSearch(state.query));
+  results.setAttribute('aria-busy',String(needsBody));
+  display(state,new Map(),needsBody);
+  if(!needsBody)return;
+  try {
+    const found=await bounded(fullText(state.query,pageSize));
+    if(turn!==revision)return;
+    display(state,found.ranks,false);
+    limited.hidden=!found.incomplete;
+    more.hidden=found.total<=pageSize;
+  } catch {
+    if(turn!==revision)return;
+    display(state,new Map(),false);
+    if(!empty.hidden){empty.hidden=true;status.textContent='Aucun résultat dans les titres et résumés.';}
+    limited.hidden=false;
+  } finally {
+    if(turn===revision)results.setAttribute('aria-busy','false');
+  }
+}
+function read(forceOpen=false) {
+  const state=readSearchState(location.href,validDistricts,validThemes);
+  q.value=state.query;lieu.value=state.district;sujet.value=state.theme;
+  if(forceOpen&&(state.district||state.theme))details.open=true;
+  pageSize=24;void render();
+}
+function write() {
+  const url=searchUrl(location.href,stateFromControls());
+  if(url.href!==location.href)history.pushState({},'',url);
+  pageSize=24;void render();
+}
+form.hidden=false;
+form.addEventListener('submit',e=>{e.preventDefault();write();});
+form.addEventListener('reset',e=>{e.preventDefault();q.value='';lieu.value='';sujet.value='';details.open=false;write();q.focus();});
+lieu.addEventListener('change',write);
+sujet.addEventListener('change',write);
+more.addEventListener('click',()=>{pageSize+=24;document.getElementById('result-title')?.focus();void render();});
+addEventListener('popstate',()=>read(true));
+read(true);
 </script>
+<style>
+.search-tool{display:block;margin-bottom:1.6rem}
+.search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.65rem}
+.search-row input{width:100%;min-width:0}
+.search-row button{white-space:nowrap}
+.search-tip{font-size:.87rem;color:var(--muted,var(--ink));margin:.55rem 0 .25rem}
+#refinements{margin-top:.6rem}
+#refinements summary{cursor:pointer;min-height:48px;padding:.65rem 0;font-weight:700}
+#filters-badge{margin-inline-start:.35rem;border:1px solid currentColor;border-radius:1rem;padding:.03rem .36rem;font-size:.75rem}
+.filter-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;padding-block:.15rem .45rem}
+.filter-fields select{width:100%;min-width:0}
+.active-search{margin-top:.55rem;display:flex;gap:.5rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#filter-summary{overflow-wrap:anywhere}
+.result-heading{font-size:clamp(1.25rem,2.5vw,1.55rem);margin-bottom:.4rem}
+#search-status:empty{margin:0}
+#search-limited{max-width:65ch}
+.search-empty{margin-top:.9rem}
+.search-empty a{display:inline-flex;min-height:48px;align-items:center;margin-top:.35rem}
+#more-body-results{margin-top:1rem}
+[hidden]{display:none!important}
+@media(max-width:390px){.filter-fields{grid-template-columns:1fr}}
+</style>
 </Shell>

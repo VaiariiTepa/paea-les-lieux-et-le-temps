@@ -18,5 +18,9 @@ Toute intégration réelle requiert un schéma d'export public versionné distin
 
 Pour signaler un défaut du prototype, noter la route, la taille d'écran et les étapes de reproduction.
 
-## Publication active : GitHub Pages
-Le dossier docs/ contient la version statique livrée. Dans Settings → Pages, choisir Deploy from a branch, puis main et /docs. Le workflow facultatif est fourni séparément dans examples/. Ne jamais ajouter de corpus ou d’actifs privés au dépôt.
+
+## Recette et préparation d'une publication
+- `npm test` vérifie le lot, ses chemins et la recherche.
+- Recompiler, puis `npm run release:stage -- /tmp/paea-sortie-neuve` et `npm run release:verify -- /tmp/paea-sortie-neuve`. La destination doit être absente. Le manifeste inventorie les fichiers et leurs SHA-256.
+- Sur GitHub, Pages publie depuis `main:/docs`. Remplacer le contenu de `docs/` par le lot complet contrôlé lors d'une mise à jour, sans accumuler d'anciens fichiers compilés. Le workflow dans `examples/` est une option, pas la configuration active.
+- Voir [la revue produit et les conditions d’un premier lot réel](architecture/REVUE-PRODUIT.md).

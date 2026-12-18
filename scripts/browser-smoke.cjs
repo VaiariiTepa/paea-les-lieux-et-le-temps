@@ -172,7 +172,18 @@ async function verifySearch(page) {
   await page.getByRole('button',{name:'Effacer les filtres'}).click();
   await poll(async()=>await resultsLinks.count()===all,'Reset does not restore the full browse list');
   assert.equal(await input.inputValue(),'','Reset should clear the search text');
-  step('Recherche, accents, variante tahitienne, état vide et réinitialisation');
+  await submit('tíapa');
+  await poll(async()=>isDeepStrictEqual(await contents(),tiapa),'Expected Tiapa results again');
+  const first=resultsLinks.first();
+  const savedUrl=page.url(), storyUrl=await first.evaluate(el=>el.href);
+  await first.click();
+  await page.waitForURL(storyUrl);
+  const contextualBack=page.getByRole('link',{name:'Retour : la recherche'});
+  await contextualBack.waitFor({state:'visible'});
+  await contextualBack.click();
+  await page.waitForURL(savedUrl);
+  await poll(()=>page.evaluate(u=>document.activeElement?.href===u,storyUrl),'Focus was not restored to the search result');
+  step('Recherche, accents, résultats vides, réinitialisation et retour au résultat exact');
 }
 (async () => {
   if (output) fs.mkdirSync(output,{recursive:true});
@@ -201,18 +212,36 @@ async function verifySearch(page) {
     await shot(page,'Paea-atelier');
     const story = await verifyExplorer(page);
     await verifySearch(page);
-    const mobile = await browser.newContext({viewport:{width:320,height:800},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+    const mobile = await browser.newContext({viewport:{width:320,height:568},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
     const m = await mobile.newPage();
     watch(m);
     for (const key of ['', 'explorer/', 'frise/', 'themes/', 'recherche/', 'methode/']) {
       await visit(m,key);
       await bodyNoOverflow(m);
-      if (key==='explorer/') await shot(m,'Paea-mobile');
+      if(key===''){
+        const cta=m.getByRole('link',{name:'Explorer les quartiers'});
+        const bounds=await cta.boundingBox();
+        assert.ok(bounds&&bounds.y+bounds.height<=568,'Mobile home action below first viewport');
+        await shot(m,'Paea-accueil-mobile');
+      }
+      if (key==='explorer/') {
+        assert.equal(await m.locator('#paea-zone-list').isVisible(),true,'List should be the default on a small screen');
+        assert.equal(await m.locator('#paea-zone-map').isVisible(),false,'Do not display repeated choices simultaneously');
+        assert.equal(await m.locator('[data-story-card]').filter({visible:true}).count(),0,'Show a prompt, not all cards, before district selection');
+        const district=m.locator('#paea-zone-list a').filter({hasText:'Tiapa'});
+        const bounds=await district.boundingBox();
+        assert.ok(bounds&&bounds.y+bounds.height<=568,'Tiapa choice should fit the first screen');
+        await m.getByRole('button',{name:'Carte',exact:true}).click();
+        assert.ok(await m.locator('#paea-zone-map').isVisible());
+        await m.locator('[data-zone="tiapa"]').click();
+        assert.equal(await m.locator('[data-story-card]').filter({visible:true}).count(),2);
+        await shot(m,'Paea-mobile');
+      }
     }
     await m.goto(story);
     await checkHeading(m);
     await bodyNoOverflow(m);
-    step('Six écrans et récit sans débordement à 320 px');
+    step('Six écrans et récit sans débordement à 320 px ; premiers choix avant le défilement');
     const nojs = await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:850}});
     const nj = await nojs.newPage();
     await visit(nj,'explorer/');

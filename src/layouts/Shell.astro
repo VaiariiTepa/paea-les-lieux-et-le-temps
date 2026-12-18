@@ -22,7 +22,7 @@ const links=[['explorer/','Quartiers','explorer'],['frise/','Époques','frise'],
 <button id="theme-toggle" class="theme" type="button" aria-label="Mode nuit" aria-pressed="false"><span aria-hidden="true">☾</span></button>
 </div></header>
 <main id="contenu" class="wrap" tabindex="-1" data-pagefind-body={index?true:undefined}>
-<aside class="demo" data-pagefind-ignore><span aria-hidden="true">◆</span> Prototype · contenus de démonstration, pas des faits historiques</aside>
+<aside class="demo" data-pagefind-ignore data-demo-content="fiction"><span aria-hidden="true">◆</span> <span>Prototype · récits fictifs</span><a href={path('methode/')}>En savoir plus</a></aside>
 <slot/>
 </main>
 <footer data-pagefind-ignore><div class="wrap footer-inner"><p><strong>Paea Voyages à travers le temps</strong><br><small>Prototype indépendant · Faufaa Tumu no Paea</small></p><a href={path('methode/')}>Méthode et crédits</a></div></footer>
@@ -33,5 +33,32 @@ const matcher=matchMedia('(prefers-color-scheme: dark)');
 function label(){const on=html.dataset.theme ? html.dataset.theme==='dark' : matcher.matches;toggle?.setAttribute('aria-pressed',String(on));if(toggle){const glyph=toggle.querySelector('span');if(glyph)glyph.textContent=on?'☀':'☾';}}
 toggle?.addEventListener('click',()=>{let n=toggle.getAttribute('aria-pressed')==='true'?'light':'dark';html.dataset.theme=n;try{localStorage.setItem('paea-theme',n)}catch{}label();});
 matcher.addEventListener('change',label);label();
+
+// Preserve a specific result on returning from a story, not a generic page scroll.
+const mount=html.dataset.base||'/';
+const returnRoutes=new Set([mount,mount+'recherche/',mount+'frise/',mount+'themes/']);
+if(returnRoutes.has(location.pathname)){
+ const key='paea-result-return';
+ const links=()=>Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href]')).filter(a=>new URL(a.href).pathname.startsWith(mount+'recits/'));
+ for(const link of links())link.addEventListener('click',event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;try{sessionStorage.setItem(key,JSON.stringify({from:location.pathname+location.search+location.hash,story:new URL(link.href).pathname,y:window.scrollY}));}catch{}});
+ function restoreResult(){try{
+  const state=JSON.parse(sessionStorage.getItem(key)||'null');
+  if(state?.from!==location.pathname+location.search+location.hash)return;
+  const target=links().find(a=>new URL(a.href).pathname===state.story);
+  if(!target)return;
+  const expires=performance.now()+4000;
+  function focusResult(){
+   if(!target||performance.now()>expires)return;
+   if(target.getClientRects().length&&!document.querySelector('#search-results[aria-busy="true"]')){
+    sessionStorage.removeItem(key);
+    window.scrollTo(0,Number(state.y)||0);
+    target.focus({preventScroll:true});
+   }else requestAnimationFrame(focusResult);
+  }
+  requestAnimationFrame(focusResult);
+ }catch{}}
+ addEventListener('pageshow',restoreResult);
+}
+
 </script>
 </body></html>

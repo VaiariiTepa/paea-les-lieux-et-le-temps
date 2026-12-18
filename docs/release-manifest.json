@@ -1,0 +1,187 @@
+{
+  "spec": "paea-release-v1",
+  "mode": "demo",
+  "stories": 6,
+  "files": [
+    {
+      "path": ".nojekyll",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "404.html",
+      "bytes": 3955,
+      "sha256": "a59bd9f32ddfa0ee6c1e8f98cfbb261bc8cf6a33cb846ca83531fd67cd5bbd42"
+    },
+    {
+      "path": "_astro/Shell.D_7nRk77.css",
+      "bytes": 13512,
+      "sha256": "ba16c35f22c5919fe1cf36b485d18080a4115cf580bbd9e451d3d01645585a9a"
+    },
+    {
+      "path": "_astro/index.astro_astro_type_script_index_0_lang.CUXeb6lx.js",
+      "bytes": 5186,
+      "sha256": "2e0ee2c469480337bc89a5394b5d88e4582f1b71b463623e6f4f54d3aefe9caa"
+    },
+    {
+      "path": "explorer/index.html",
+      "bytes": 12986,
+      "sha256": "da151a94b5b1bdd195dce4e6b0b14a36cb8c7fa2e811c9aa5a895dbfbdd48635"
+    },
+    {
+      "path": "frise/index.html",
+      "bytes": 14212,
+      "sha256": "4e7d6e82d0edb3b71fbfe5a5def0f9afdc4abc408419e756af08f3b191e788c2"
+    },
+    {
+      "path": "index.html",
+      "bytes": 8511,
+      "sha256": "44c6e64e705f322486d7617a32798b038b4d5944ef0d9f96b8bdc3ac2023cfcb"
+    },
+    {
+      "path": "methode/index.html",
+      "bytes": 4821,
+      "sha256": "08907f030b2f1e2d3561555b7342b92703492e71bf1d98e8d2c6f2c235351c90"
+    },
+    {
+      "path": "pagefind/fragment/fr_1153122.pf_fragment",
+      "bytes": 691,
+      "sha256": "b13627c431bd9b41c3b24ab3545caf4b5e038ca6f6076d5951f85ed4655477a1"
+    },
+    {
+      "path": "pagefind/fragment/fr_18f9ef0.pf_fragment",
+      "bytes": 919,
+      "sha256": "799bd48c4b9be23704875e4cda63745aed5444b2b334ef701d215641dd0b9560"
+    },
+    {
+      "path": "pagefind/fragment/fr_536fe4b.pf_fragment",
+      "bytes": 696,
+      "sha256": "bce396953c14b23567a67031c1aa8abb7c1ea19c0de5eb07528696224411db71"
+    },
+    {
+      "path": "pagefind/fragment/fr_b781b2e.pf_fragment",
+      "bytes": 687,
+      "sha256": "982de14b8e8358edeb95d965fd2ba469fd6d29d966972785f5c91986fa74d3a0"
+    },
+    {
+      "path": "pagefind/fragment/fr_c25795c.pf_fragment",
+      "bytes": 706,
+      "sha256": "3691e6d22145c0d7b70bf4c77b431633f9c825f673a981849eb98ea2049af08e"
+    },
+    {
+      "path": "pagefind/fragment/fr_c656276.pf_fragment",
+      "bytes": 669,
+      "sha256": "a5fcb4b9e468874a760c180908d1cff1e8ddb98d6462da0c10e1fcb1a1246621"
+    },
+    {
+      "path": "pagefind/index/fr_d38e8eb.pf_index",
+      "bytes": 4528,
+      "sha256": "7500fa8c69a65178d6632f14fa45f1af625eaeb7e2501250c0186df12d8788d4"
+    },
+    {
+      "path": "pagefind/pagefind-component-ui.css",
+      "bytes": 42081,
+      "sha256": "12a3ae7abdba2f00a7617b861f7e0f915ce54c17c47d568e1108103ecb228325"
+    },
+    {
+      "path": "pagefind/pagefind-component-ui.js",
+      "bytes": 184026,
+      "sha256": "f7a4ba1403c0dfb23e84e18b4480f95785035d21e5b45a05a08191bd87c84944"
+    },
+    {
+      "path": "pagefind/pagefind-entry.json",
+      "bytes": 171,
+      "sha256": "883bf93f577259ee9ca95af88cd531bd1206535872788183de2987cbfa9eecc7"
+    },
+    {
+      "path": "pagefind/pagefind-highlight.js",
+      "bytes": 44404,
+      "sha256": "7aab88a3c64047708f6ecabe1f094ecc48fb76b0895e64d56593f335c5d2ea0a"
+    },
+    {
+      "path": "pagefind/pagefind-modular-ui.css",
+      "bytes": 7336,
+      "sha256": "653ab29e4de5629f6ddf5f6fcdf5d2b3eb539a8c07fff8a56b8ce2156a570788"
+    },
+    {
+      "path": "pagefind/pagefind-modular-ui.js",
+      "bytes": 14634,
+      "sha256": "f3efa0f74b305ccab0bc9edc7c09ab69867180b4c43093d84bb9b508ac4ec32c"
+    },
+    {
+      "path": "pagefind/pagefind-ui.css",
+      "bytes": 14482,
+      "sha256": "e113b816110ed07b017613e901addfe635350f2a5b84990aa76c91a74b158084"
+    },
+    {
+      "path": "pagefind/pagefind-ui.js",
+      "bytes": 126634,
+      "sha256": "07b2a55750c180546523435461fd44f0612531bcdc0e8a069fe00eef7741d1f7"
+    },
+    {
+      "path": "pagefind/pagefind-worker.js",
+      "bytes": 42928,
+      "sha256": "78115e3651f11d29f03a1f3eb2776a7901c22532bdfa23b7ae73c693c0867bda"
+    },
+    {
+      "path": "pagefind/pagefind.fr_7051263cda.pf_meta",
+      "bytes": 134,
+      "sha256": "857a4b9527907a0c1ebffd4956cd44974400ef363a6f96e5ec216467b13f3d21"
+    },
+    {
+      "path": "pagefind/pagefind.js",
+      "bytes": 47228,
+      "sha256": "02746cc529f88f853275720dcb1c2b6a18b0c7a92b73fae82ca2738e64500bcd"
+    },
+    {
+      "path": "pagefind/wasm.fr.pagefind",
+      "bytes": 59824,
+      "sha256": "15237dbe06c4c076119510098dc36454833e2197a7cc35680416e597d85726cc"
+    },
+    {
+      "path": "pagefind/wasm.unknown.pagefind",
+      "bytes": 55386,
+      "sha256": "7add525659192e7baf940ef743cc052098e5fc45c94462179a59376d5d1bdc74"
+    },
+    {
+      "path": "recherche/index.html",
+      "bytes": 13037,
+      "sha256": "c0fed10e66d6cab04363193cd41b2efa28f48c23e25ed47c4cadaf6a9a15af00"
+    },
+    {
+      "path": "recits/le-bruit-des-trucks/index.html",
+      "bytes": 7337,
+      "sha256": "a82a5135533424036048c704ef3b0fd9321b0e54ec5a88655e32e6cd97ad9d22"
+    },
+    {
+      "path": "recits/le-nom-sur-la-carte/index.html",
+      "bytes": 6734,
+      "sha256": "aefe324dbfdc4b5130f98fe39ee73001143ce9d63fb76a92fcac41b80c48bff0"
+    },
+    {
+      "path": "recits/leau-dans-la-vallee/index.html",
+      "bytes": 6726,
+      "sha256": "3808da01a77614f85f8a777d14d7c85b0d8717fd9fe6f3a87575b51ca805dd42"
+    },
+    {
+      "path": "recits/lieu-de-rendez-vous/index.html",
+      "bytes": 6695,
+      "sha256": "03b397fa0b82a2e57ab4771b1b6483823428e3979d4d20572be0ae59447d9eaa"
+    },
+    {
+      "path": "recits/un-cahier-sur-le-chemin/index.html",
+      "bytes": 6721,
+      "sha256": "65c3f08ca040b21d8591198aa96807a2b6b6e00009f6decdf920f7eaba0a3035"
+    },
+    {
+      "path": "recits/un-repere-sans-adresse/index.html",
+      "bytes": 6654,
+      "sha256": "1e3b0089c13b6f3b5b25bb45f4de1cf9aaa0fa7fff68672e86340f96efa64f87"
+    },
+    {
+      "path": "themes/index.html",
+      "bytes": 7880,
+      "sha256": "dd50db5ca755475923042b7be4397afd1f1ccb4794093d6e3a31572025a7c2ca"
+    }
+  ]
+}

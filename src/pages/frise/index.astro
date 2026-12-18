@@ -1,15 +1,132 @@
 ---
-import Shell from '../../layouts/Shell.astro';import {data,path,district} from '../../lib';
-const chrono=[...data.stories].sort((a,b)=>(a.year??Infinity)-(b.year??Infinity));
+import Shell from '../../layouts/Shell.astro';
+import {data,path,district} from '../../lib';
+const dated = data.stories.filter(s=>s.year!==null).sort((a,b)=>(a.year??0)-(b.year??0));
+const undated = data.stories.filter(s=>s.year===null);
+const decade = (year:number)=>Math.floor(year/10)*10;
+const periods = [...new Set(dated.map(story=>decade(story.year!)))].map(year=>({id:String(year),label:'Années '+year,rows:dated.filter(story=>decade(story.year!)===year)}));
+const groups = [...periods,...(undated.length ? [{id:'sans',label:'Date non déterminée',rows:undated}] : [])];
+const countLabel = (count:number)=>count+' '+(count===1?'récit':'récits');
 ---
 <Shell title="Les époques" section="frise">
-<header class="page-head"><p class="eyebrow">02 / LE TEMPS</p><h1>Les époques</h1><p class="lead">Feuillette les jalons, des plus anciens aux plus récents. Les entrées sans date restent visibles à part.</p></header>
-<div class="panel filterbar"><label for="periode">Période de démonstration</label><select id="periode"><option value="">Toutes les dates</option><option value="avant">Avant 1970</option><option value="apres">1970 et après</option><option value="sans">Date non déterminée</option></select><output id="chrono-count" aria-live="polite"></output></div>
-<ol class="timeline">{chrono.map(s=><li data-period={s.year==null?'sans':s.year<1970?'avant':'apres'}><span class="timeline-period">{s.period}</span><h2><a href={path('recits/'+s.id+'/')}>{s.title}</a></h2><p>{district(s.neighborhood)?.name??'Lieu non localisé'} · {s.summary}</p></li>)}</ol><p id="chrono-empty" hidden>Aucun jalon pour cette période. Choisis une autre période pour continuer.</p>
+<header class="page-head frise-head"><h1>Les époques</h1><p class="lead">Explore les récits par décennie, du plus ancien au plus récent.</p></header>
+<section class="timeline-browser" aria-label="Récits par époque">
+<div class="panel frise-tools" id="frise-tools" hidden>
+  <label for="periode">Période</label>
+  <select id="periode" aria-controls="chrono-contenu">
+    <option value="">Toutes les périodes</option>
+    {groups.map(group => <option value={group.id}>{group.label}</option>)}
+  </select>
+  <output id="chrono-count" for="periode" aria-live="polite" aria-atomic="true">{countLabel(data.stories.length)}</output>
+</div>
+<nav id="chrono-index" class="chrono-index" aria-label="Accéder à une période">
+  <p>Aller à une période</p>
+  <ul>{groups.map(group=><li><a href={'#epoque-'+group.id}>{group.label}</a></li>)}</ul>
+</nav>
+<div id="chrono-contenu" class="chrono-contenu">
+{groups.map(group => (
+  <section data-chrono-group={group.id} id={'epoque-'+group.id} aria-labelledby={'chrono-titre-'+group.id}>
+    <h2 id={'chrono-titre-'+group.id}>{group.label}</h2>
+    {group.id === 'sans' ? <p class="chrono-note">Ces récits restent consultables sans être placés à une date d’essai.</p> : null}
+    <ul class="chrono-list">
+    {group.rows.map(story=><li data-chrono-story data-year={story.year??undefined}>
+      <a class="chrono-link" href={path('recits/'+story.id+'/')}>
+        <span class="chrono-period">{group.id==='sans'?'':story.period}</span>
+        <span class="chrono-name">{story.title}</span>
+        <span class="chrono-lieu">{district(story.neighborhood)?.name??'Lieu non localisé'}</span>
+        <span class="chrono-arrow" aria-hidden="true">→</span>
+      </a>
+    </li>)}
+    </ul>
+  </section>
+))}
+</div>
+<p id="chrono-empty" hidden>Aucun récit pour cette période. Choisis une autre période pour reprendre l’exploration.</p>
+</section>
 <script>
-const select=document.querySelector<HTMLSelectElement>('#periode');const output=document.getElementById('chrono-count');
-function show(){let count=0;document.querySelectorAll<HTMLElement>('[data-period]').forEach(e=>{e.hidden=Boolean(select?.value&&e.dataset.period!==select.value);if(!e.hidden)count++;});if(output)output.textContent=count+' jalon(s)';const empty=document.getElementById('chrono-empty');if(empty)empty.hidden=count>0;}
-function restore(){const v=new URL(location.href).searchParams.get('periode')||'';if(select)select.value=['avant','apres','sans'].includes(v)?v:'';show();}
-select?.addEventListener('change',()=>{const url=new URL(location.href);if(select.value)url.searchParams.set('periode',select.value);else url.searchParams.delete('periode');history.pushState({},'',url);show();});addEventListener('popstate',restore);restore();
+const select=document.querySelector<HTMLSelectElement>('#periode');
+const count=document.getElementById('chrono-count');
+const empty=document.getElementById('chrono-empty');
+const fallback=document.getElementById('chrono-index');
+const tools=document.getElementById('frise-tools');
+const groups=[...document.querySelectorAll<HTMLElement>('[data-chrono-group]')];
+
+if(select&&count&&empty&&fallback&&tools){
+  const picker=select;
+  const resultCount=count;
+  const emptyMessage=empty;
+  const choices=new Set([...picker.options].map(option=>option.value));
+  // Continue à accepter les liens partagés depuis la première version.
+  const previous=new Map([['avant','Avant 1970'],['apres','1970 et après']]);
+  const restore=()=>{
+    const key=new URL(location.href).searchParams.get('periode')??'';
+    if(previous.has(key)&&!choices.has(key)){
+      const option=new Option(previous.get(key),key);
+      picker.add(option);
+      choices.add(key);
+    }
+    picker.value=choices.has(key)?key:'';
+    let total=0;
+    for(const group of groups){
+      let visible=0;
+      for(const row of group.querySelectorAll<HTMLElement>('[data-chrono-story]')){
+        const year=row.dataset.year===undefined?null:Number(row.dataset.year);
+        const match=key==='avant'?year!==null&&year<1970:key==='apres'?year!==null&&year>=1970:
+          !picker.value||picker.value===group.dataset.chronoGroup;
+        row.hidden=!match;
+        if(match)visible++;
+      }
+      group.hidden=visible===0;
+      total+=visible;
+    }
+    resultCount.textContent=total+' '+(total===1?'récit':'récits');
+    emptyMessage.hidden=total>0;
+  };
+  picker.addEventListener('change',()=>{
+    const url=new URL(location.href);
+    url.hash='';
+    if(picker.value)url.searchParams.set('periode',picker.value);else url.searchParams.delete('periode');
+    if(url.href!==location.href)history.pushState({},'',url);
+    restore();
+  });
+  addEventListener('popstate',restore);
+  restore();
+  fallback.hidden=true;
+  tools.hidden=false;
+}
 </script>
 </Shell>
+<style>
+.frise-head{padding-bottom:1rem}
+.timeline-browser{max-width:900px}
+.frise-tools{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem .8rem;padding:.65rem 1rem}
+.frise-tools label{font-weight:800}
+.frise-tools select{min-width:0;flex:1 1 12rem;max-width:100%}
+.frise-tools output{font-weight:750;color:var(--sub);white-space:nowrap}
+.chrono-index p{font-weight:800;color:var(--sub)}
+.chrono-index ul{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;margin:.45rem 0 0;padding:0}
+.chrono-index a{display:inline-flex;align-items:center;min-height:48px;padding:.3rem .7rem;border-radius:14px;background:var(--mint);text-underline-offset:.18em}
+.chrono-contenu{display:grid;gap:1rem;margin:1rem 0 2rem}
+.chrono-contenu section{scroll-margin-top:.8rem}
+.chrono-contenu h2{font-size:clamp(1.4rem,3vw,1.85rem)}
+.chrono-note{color:var(--sub);margin:.25rem 0 .5rem;font-size:.92rem}
+.chrono-list{list-style:none;margin:.55rem 0 0;padding:0;border-radius:20px;background:var(--china);box-shadow:var(--paper)}
+.chrono-list li+li:not([hidden]){border-top:1px solid var(--line)}
+.chrono-link{display:grid;grid-template-columns:minmax(8rem,auto) minmax(0,1fr) auto auto;align-items:center;gap:.25rem .65rem;min-height:48px;padding:.55rem .8rem;text-decoration:none;border-radius:16px}
+.chrono-link:hover{background:var(--mint)}
+.chrono-period,.chrono-lieu{color:var(--sub);font-size:.82rem}
+.chrono-period:empty{display:none}
+.chrono-link:has(.chrono-period:empty){grid-template-columns:minmax(0,1fr) auto auto}
+.chrono-name{font-weight:800;line-height:1.25;text-decoration:underline;text-underline-offset:.17em}
+.chrono-arrow{margin-left:.25rem;font-weight:800}
+#chrono-empty{margin:1rem 0}
+@media(max-width:485px){
+  .frise-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.2rem .5rem;padding:.65rem .75rem}
+  .frise-tools label{grid-column:1/-1;font-size:.85rem}
+  .frise-tools output{font-size:.82rem}
+  .chrono-link,.chrono-link:has(.chrono-period:empty){grid-template-columns:minmax(0,1fr) auto;gap:.12rem .55rem}
+  .chrono-period,.chrono-lieu,.chrono-name{grid-column:1}
+  .chrono-arrow{grid-column:2;grid-row:1/-1;align-self:start}
+}
+</style>
+

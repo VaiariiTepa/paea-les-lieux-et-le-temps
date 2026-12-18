@@ -5,16 +5,37 @@ const {story}=Astro.props;
 const n=district(story.neighborhood);
 ---
 <Shell title={story.title} index={true}>
-<a data-pagefind-ignore class="back" href={path('explorer/')+(n?'?quartier='+n.id:'?quartier=non-localise')}>← {n?.name??'Lieux non localisés'}</a>
+<a data-pagefind-ignore class="back" id="back-atlas" href={path('explorer/')+(n?'?quartier='+n.id:'?quartier=non-localise')}>← {n?.name ? 'Retour à '+n.name : 'Retour aux quartiers'}</a>
 <article class="reading">
-<header class="page-head"><p class="eyebrow">{theme(story.theme)?.name} · {story.period}</p><h1>{story.title}</h1><p class="lead">{story.summary}</p><div class="reading-actions" data-pagefind-ignore><a class="cta" href="#preuves">Voir les preuves</a><button id="copy-link" class="secondary">Copier le lien</button></div><p id="copy-feedback" role="status" data-pagefind-ignore></p></header>
+<header class="page-head"><p class="eyebrow">{theme(story.theme)?.name} · {story.period}</p><h1>{story.title}</h1><p class="lead">{story.summary}</p><div class="reading-actions" data-pagefind-ignore><a class="cta" href="#preuves">Voir les sources d’essai</a><button id="copy-link" class="quiet-button" type="button">Copier le lien</button></div><p id="copy-feedback" role="status" data-pagefind-ignore></p></header>
 <div class="prose">{story.body.map(p=><p>{p}</p>)}</div>
 <section id="preuves" class="proof"><p class="eyebrow">CARNET DES SOURCES</p><h2>Sur quoi repose ce récit ?</h2><p><strong>{story.proof}</strong></p>
 {story.sources.map((s,i)=><details><summary>{s.title}</summary><div class="detail"><p>{s.kind} · {s.note}</p>{s.locator&&<p>Repère : {s.locator}</p>}{s.url&&<p><a href={s.url}>Consulter la source</a></p>}<a href={'#preuve-'+i}>Lien vers cette référence</a><span id={'preuve-'+i}></span></div></details>)}
 <p><small>Ces éléments illustrent la présentation des preuves. Ils n’établissent pas de fait historique.</small></p></section>
 </article>
 <script>
-const feedback=document.getElementById('copy-feedback');document.getElementById('copy-link')?.addEventListener('click',async()=>{if(!feedback)return;try{await navigator.clipboard.writeText(location.href.split('#')[0]);feedback.textContent='Lien copié.';}catch{feedback.textContent=location.href.split('#')[0];}});
+const feedback=document.getElementById('copy-feedback');
+const back=document.querySelector<HTMLAnchorElement>('#back-atlas');
+
+const mount=document.documentElement.dataset.base||'/';
+let returnByHistory=false;
+try{
+ const previous=new URL(document.referrer), target=new URL(back?.href||location.href);
+ const known=new Map([[mount,'l’accueil'],[mount+'recherche/','la recherche'],[mount+'frise/','la frise'],[mount+'themes/','les thèmes']]);
+ if(previous.origin===location.origin){
+  const mapState=JSON.parse(sessionStorage.getItem('paea-map-return')||'null');
+  const resultState=JSON.parse(sessionStorage.getItem('paea-result-return')||'null');
+  if(previous.pathname===target.pathname&&mapState?.url===previous.pathname+previous.search)returnByHistory=true;
+  const saved=resultState?.from?new URL(resultState.from,location.origin):null;
+  if(known.has(previous.pathname)&&resultState?.story===location.pathname&&saved?.origin===location.origin&&saved.pathname===previous.pathname&&saved.search===previous.search&&back){
+   back.href=saved.href;
+   back.textContent='← Retour : '+known.get(previous.pathname);
+   returnByHistory=true;
+  }
+ }
+}catch{}
+back?.addEventListener('click',e=>{if(returnByHistory&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();history.back();}});
+document.getElementById('copy-link')?.addEventListener('click',async()=>{if(!feedback)return;try{await navigator.clipboard.writeText(location.href.split('#')[0]);feedback.textContent='Lien copié.';}catch{feedback.textContent=location.href.split('#')[0];}});
 function openSource(){if(location.hash.startsWith('#preuve-')){const t=document.getElementById(location.hash.slice(1));const d=t?.closest('details');if(d){d.open=true;requestAnimationFrame(()=>t?.scrollIntoView({block:"nearest"}));}}}
 addEventListener('hashchange',openSource);openSource();
 </script>

@@ -1,27 +1,41 @@
 ---
-import Shell from '../../layouts/Shell.astro';import StoryCard from '../../components/StoryCard.astro';import {data} from '../../lib';
+import Shell from '../../layouts/Shell.astro';import StoryCard from '../../components/StoryCard.astro';import {data,path} from '../../lib';
 ---
 <Shell title="Mon quartier" section="explorer">
-<header class="page-head"><p class="eyebrow">01 / LES LIEUX</p><h1>Mon quartier</h1><p class="lead">Choisis un quartier sur la carte illustrée ou dans la liste. Les positions sont schématiques et ne donnent pas d’adresse.</p></header>
+<header class="page-head"><p class="eyebrow">01 / LES LIEUX</p><h1>Mon quartier</h1><p class="lead">Choisis un quartier pour voir ses récits.</p></header>
+<div class="explorer-views" role="group" aria-label="Vue des quartiers" hidden>
+<button type="button" class="view-btn" data-view="list" aria-pressed="false" aria-controls="paea-zone-list">Liste</button>
+<button type="button" class="view-btn" data-view="map" aria-pressed="false" aria-controls="paea-zone-map">Carte</button>
+</div>
 <div class="map-grid">
-<div class="map" aria-label="Carte schématique de démonstration">
+<div class="map" id="paea-zone-map" aria-label="Carte schématique de démonstration">
 <svg viewBox="0 0 600 344" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="mshadow"><feDropShadow dx="1" dy="7" stdDeviation="4" flood-opacity=".24"/></filter></defs><rect width="600" height="344" fill="#9bc4bc"/><path d="M0 7C100 10 160 34 205 80C287 149 378 134 410 187C466 255 531 278 600 293V0H0Z" fill="#edcf9c" filter="url(#mshadow)"/><path d="M0 0H600V251C492 246 468 151 409 129C292 93 266 88 226 47C181 8 80 12 0 6Z" fill="#73a78e" filter="url(#mshadow)"/><path d="M42 20C132 12 206 53 230 76C300 132 380 108 432 176C482 229 546 258 593 267" stroke="#f9ecbf" stroke-width="6" stroke-dasharray="2 12" stroke-linecap="round" fill="none"/><path d="M22 200Q78 179 141 207M79 269q66-23 138 2m41-42q40-10 83 8" fill="none" stroke="#dce8d6" stroke-width="4" stroke-linecap="round"/></svg>
 {data.neighborhoods.map(n=><a class="pin" data-zone={n.id} data-picker={n.id} href={'#'+n.id} style={`--x:${n.x}%;--y:${n.y}%;`}>{n.name}</a>)}
 <span class="map-note" aria-hidden="true">CARTE SCHÉMATIQUE</span>
 </div>
-<div class="list-panel"><h2>Les quartiers</h2><p>Les mêmes choix, sans la carte.</p>{data.neighborhoods.map(n=><a data-picker={n.id} class="list-choice" href={'#'+n.id}>{n.name}<span aria-hidden="true">→</span></a>)}<a data-picker="non-localise" class="list-choice" href="#non-localise">Lieu non localisé <span aria-hidden="true">→</span></a><a data-picker="" class="show-all" href="#recits-quartiers">Voir tous les récits</a></div>
+<div class="list-panel" id="paea-zone-list"><h2 class="sr">Les quartiers</h2>{data.neighborhoods.map(n=><a data-picker={n.id} class="list-choice" href={'#'+n.id}>{n.name}<span aria-hidden="true">→</span></a>)}<a data-picker="non-localise" class="list-choice" href="#non-localise">Lieu non localisé <span aria-hidden="true">→</span></a></div>
 </div>
-<p id="zone-status" role="status" aria-live="polite" class="sr"></p>
+<p id="zone-status" role="status" aria-live="polite" class="zone-status"></p>
+<p id="zone-intro" class="zone-intro" hidden>Les récits apparaissent ici après ton choix. <a href={path('recherche/')}>Parcourir tous les récits</a></p>
 <div id="recits-quartiers">
 {[...data.neighborhoods,{id:'non-localise',name:'Lieu non localisé',description:'Un récit peut être consulté même si sa localisation reste inconnue.'}].map(n=><section class="entry district-stories" id={n.id} data-district={n.id}><h2 tabindex="-1" data-zone-title>{n.name}</h2><p>{n.description}</p><div class="story-grid">{data.stories.filter(s=>(s.neighborhood||'non-localise')===n.id).map(story=><StoryCard story={story}/>)}</div></section>)}
 </div>
 <script>
 const valid=[...document.querySelectorAll<HTMLElement>('[data-district]')].map(e=>e.dataset.district);
-function filter(key:string, focus=false){if(!valid.includes(key))key='';document.querySelectorAll<HTMLElement>('[data-district]').forEach(el=>el.hidden=Boolean(key&&el.dataset.district!==key));document.querySelectorAll<HTMLElement>('[data-picker]').forEach(el=>el.dataset.picker===key?el.setAttribute('aria-current','true'):el.removeAttribute('aria-current'));const el=key?document.getElementById(key):document.getElementById('recits-quartiers');const target=el?.querySelector<HTMLElement>('[data-zone-title]');const live=document.getElementById('zone-status');if(live)live.textContent=key&&el?(target?.textContent||'')+' : '+el.querySelectorAll('[data-story-card]').length+' récit(s) de démonstration.':'Tous les quartiers affichés.';if(focus){el?.scrollIntoView({block:'start'});target?.focus({preventScroll:true});}}
+function filter(key:string, focus=false){if(!valid.includes(key))key='';document.querySelectorAll<HTMLElement>('[data-district]').forEach(el=>el.hidden=el.dataset.district!==key);const intro=document.getElementById('zone-intro');if(intro)intro.hidden=Boolean(key);document.querySelectorAll<HTMLElement>('[data-picker]').forEach(el=>el.dataset.picker===key?el.setAttribute('aria-current','true'):el.removeAttribute('aria-current'));const el=key?document.getElementById(key):document.getElementById('recits-quartiers');const target=el?.querySelector<HTMLElement>('[data-zone-title]');const live=document.getElementById('zone-status');if(live)live.textContent=key&&el?(target?.textContent||'')+' · '+el.querySelectorAll('[data-story-card]').length+' récit(s) de démonstration':'';if(focus){el?.scrollIntoView({block:'start'});target?.focus({preventScroll:true});}}
 function loc(){return new URL(location.href).searchParams.get('quartier')||location.hash.slice(1);}
+const modeControls=document.querySelector<HTMLElement>('.explorer-views');
+const modeButtons=document.querySelectorAll<HTMLButtonElement>('[data-view]');
+const map=document.getElementById('paea-zone-map'),list=document.getElementById('paea-zone-list');
+const defaults=matchMedia('(max-width: 640px)');
+function getMode(){const mode=new URL(location.href).searchParams.get('vue');return mode==='map'||mode==='list'?mode:defaults.matches?'list':'map';}
+function setMode(){const mode=getMode();if(map)map.hidden=mode!=='map';if(list)list.hidden=mode!=='list';modeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===mode)));}
+if(modeControls)modeControls.hidden=false;
+modeButtons.forEach(b=>b.addEventListener('click',()=>{const url=new URL(location.href);url.searchParams.set('vue',b.dataset.view||'list');if(url.href!==location.href)history.replaceState({},'',url);setMode();}));
+defaults.addEventListener('change',setMode);setMode();
 document.querySelectorAll<HTMLAnchorElement>('[data-picker]').forEach(link=>link.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();const id=link.dataset.picker||'';const url=new URL(location.href);url.hash='';if(id)url.searchParams.set('quartier',id);else url.searchParams.delete('quartier');if(url.href!==location.href) history.pushState({},'',url);filter(id,true);}));
 function restore(){filter(loc());try{const key='paea-map-return';const item=JSON.parse(sessionStorage.getItem(key)||'null');if(item?.url===location.pathname+location.search){const link=document.getElementById('lien-'+item.id);if(link){sessionStorage.removeItem(key);requestAnimationFrame(()=>{window.scrollTo(0,item.y);link.focus({preventScroll:true});});}}}catch{}}
 document.querySelectorAll<HTMLAnchorElement>('[data-return-id]').forEach(l=>l.addEventListener('click',()=>{try{sessionStorage.setItem('paea-map-return',JSON.stringify({url:location.pathname+location.search,id:l.dataset.returnId,y:scrollY}));}catch{}}));
-addEventListener('pageshow',restore);addEventListener('popstate',()=>filter(loc()));filter(loc());
+addEventListener('pageshow',restore);addEventListener('popstate',()=>{setMode();filter(loc());});filter(loc());
 </script>
 </Shell>
