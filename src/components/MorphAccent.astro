@@ -1,0 +1,7 @@
+---
+import {pathOf,silhouette} from '../paper-motion.mjs';
+const {state='home'}=Astro.props;
+---
+<span class="context-paper" aria-hidden="true" data-paper-host data-paper-state={state}>
+ <svg viewBox="0 0 100 80" preserveAspectRatio="none" focusable="false"><path data-context-paper d={pathOf(silhouette(state))}/></svg>
+</span>

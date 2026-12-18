@@ -1,0 +1,52 @@
+/* The paper layer changes silhouette. It is never laid on top of a control. */
+.top-inner{position:relative;isolation:isolate}
+.route-paper{position:absolute;z-index:-1;pointer-events:none;inset:.37rem 5.4rem .37rem auto;width:min(21%,210px);color:var(--sky);opacity:.8;overflow:hidden;contain:paint}
+.route-paper svg{display:block;width:100%;height:100%;overflow:visible}
+.route-paper path{fill:currentColor;stroke:var(--hi);stroke-width:1;stroke-linejoin:round;transition:color .22s var(--ease)}
+.route-paper[data-paper-state=map],.route-paper[data-paper-state=explorer]{color:var(--mint)}
+.route-paper[data-paper-state=list],.route-paper[data-paper-state=source],.route-paper[data-paper-state=frise]{color:var(--cream)}
+.route-paper[data-paper-state=filtered],.route-paper[data-paper-state=themes]{color:var(--grass)}
+.route-paper[data-paper-state=empty]{color:var(--wash)}
+.route-paper[data-paper-state=dark]{color:var(--sky)}
+.view-btn[aria-pressed=true],.top nav a[aria-current=page]{border-radius:15px 15px 17px 11px}
+.view-btn,.top nav a,.cta,.pin,.list-choice{transition:border-radius .25s var(--ease),background-color .18s var(--ease),transform .2s var(--ease)}
+.cta:active,.view-btn:active,.list-choice:active{border-radius:24px 15px 21px 13px}
+.pin[aria-current=true]{border-radius:15px 24px 20px 25px}
+@media(max-width:760px){.route-paper{top:.18rem;bottom:auto;height:48px;right:3.65rem;width:min(22%,115px)}}
+
+/* Native same-origin transitions. Normal links/history work when unsupported. */
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ .route-paper{view-transition-name:paea-paper}
+ ::view-transition-group(paea-paper){animation-duration:280ms;animation-timing-function:var(--ease)}
+ ::view-transition-old(paea-paper){animation:paper-unfold-out 250ms var(--ease) both;mix-blend-mode:normal}
+ ::view-transition-new(paea-paper){animation:paper-unfold-in 285ms var(--ease) both;mix-blend-mode:normal}
+ ::view-transition-old(root){animation:document-exit 100ms ease-out both}
+ ::view-transition-new(root){animation:document-enter 155ms ease-out both}
+ @keyframes paper-unfold-out{
+  from{opacity:1;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+  to{opacity:.18;clip-path:polygon(28% 9%,87% 24%,100% 86%,12% 100%)}
+ }
+ @keyframes paper-unfold-in{
+  from{opacity:.28;clip-path:polygon(10% 24%,89% 9%,92% 65%,26% 100%)}
+  to{opacity:1;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+ }
+ @keyframes document-exit{from{opacity:1}to{opacity:.25}}
+ @keyframes document-enter{from{opacity:.75}to{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){
+ @view-transition{navigation:none}
+ .route-paper{view-transition-name:none}
+ ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+
+/* Repeat the visual cue at the place where the result actually changes. */
+.morph-heading{position:relative;isolation:isolate;padding-inline-end:min(28vw,120px)}
+.context-paper{position:absolute;pointer-events:none;z-index:-1;right:.05rem;top:-.25rem;width:clamp(66px,18vw,116px);height:42px;color:var(--sky);display:block}
+.context-paper svg{width:100%;height:100%;display:block;overflow:visible}
+.context-paper path{fill:currentColor;stroke:var(--hi);stroke-width:1;stroke-linejoin:round;transition:color .22s var(--ease)}
+.context-paper[data-paper-state=filtered]{color:var(--mint)}
+.context-paper[data-paper-state=empty]{color:var(--cream)}
+.context-paper[data-paper-state=source],.context-paper[data-paper-state=frise]{color:var(--cream)}
+.search-result-bar .morph-heading{padding-inline-end:clamp(60px,18vw,120px)}
+.search-result-bar .context-paper{width:clamp(52px,16vw,100px);height:35px}

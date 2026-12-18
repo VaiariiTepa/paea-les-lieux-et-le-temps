@@ -1,5 +1,5 @@
 ---
-import Shell from '../../layouts/Shell.astro';import {data,district,path,theme} from '../../lib';
+import Shell from '../../layouts/Shell.astro';import MorphAccent from '../../components/MorphAccent.astro';import {data,district,path,theme} from '../../lib';
 const index=data.stories.map(s=>({
   id:s.id,title:s.title,summary:s.summary,period:s.period,
   district:s.neighborhood??'non-localise',place:district(s.neighborhood)?.name??'Lieu non localisé',
@@ -22,7 +22,7 @@ const index=data.stories.map(s=>({
   </details>
   <div id="active-search" class="active-search" hidden><span id="filter-summary"></span><button class="secondary" type="reset">Effacer les filtres</button></div>
 </form>
-<div class="search-result-bar"><h2 id="result-title" class="result-heading" tabindex="-1">Récits d’essai</h2><p id="search-status" role="status" aria-live="polite" aria-atomic="true"></p></div>
+<div class="search-result-bar"><h2 id="result-title" class="result-heading morph-heading" tabindex="-1">Récits d’essai<MorphAccent state="recherche"/></h2><p id="search-status" role="status" aria-live="polite" aria-atomic="true"></p></div>
 <p id="search-limited" hidden>Le texte intégral ne répond pas. Les titres et résumés restent consultables.</p>
 <div id="search-results" class="story-grid" aria-busy="false">{index.map(s=><article class="story" data-id={s.id} data-district={s.district} data-theme={s.theme} data-theme-label={s.themeLabel} data-aliases={s.aliases}><div class="meta"><span class="search-place">{s.place}</span><span>{s.period}</span></div><h3><a href={s.url}>{s.title}</a></h3><p class="search-description">{s.summary}</p></article>)}</div>
 <div id="search-empty" class="panel search-empty" hidden><p>Aucun résultat. Essaie un mot plus court ou un autre quartier.</p><a href={path('explorer/')}>Explorer les quartiers</a></div>
@@ -111,7 +111,7 @@ function focusAfterMore(before:Set<string>|undefined){
   const target=firstNew?.querySelector<HTMLElement>('h3 a')??(!more.hidden?more:document.getElementById('result-title'));
   target?.focus();
 }
-async function render(before?:Set<string>) {
+async function render(before?:Set<string>,animate=false) {
   const turn=++revision, state=stateFromControls();
   const count=Number(Boolean(state.district))+Number(Boolean(state.theme));
   const activeLabels=[state.district?lieu.selectedOptions[0]?.textContent:'',state.theme?sujet.selectedOptions[0]?.textContent:''].filter(Boolean);
@@ -124,7 +124,13 @@ async function render(before?:Set<string>) {
   const needsBody=Boolean(normalizeSearch(state.query));
   results.setAttribute('aria-busy',String(needsBody));
   const hasMore=display(state,new Map(),needsBody);
-  if(!needsBody){more.hidden=!hasMore;focusAfterMore(before);return;}
+  function signalResults(){
+    if(!animate||turn!==revision)return;
+    const active=results.querySelector('[data-id]:not([hidden])');
+    const tag=!active?'empty':state.query||count?'filtered':'recherche';
+    document.dispatchEvent(new CustomEvent('paea:morph',{detail:{state:tag,variant:state.district}}));
+  }
+  if(!needsBody){more.hidden=!hasMore;focusAfterMore(before);signalResults();return;}
   try {
     const found=await bounded(fullText(state,pageSize));
     if(turn!==revision)return;
@@ -136,7 +142,7 @@ async function render(before?:Set<string>) {
     if(!empty.hidden){empty.hidden=true;status.textContent='Aucun résultat dans les titres et résumés.';}
     limited.hidden=false;
   } finally {
-    if(turn===revision){results.setAttribute('aria-busy','false');focusAfterMore(before);}
+    if(turn===revision){results.setAttribute('aria-busy','false');focusAfterMore(before);signalResults();}
   }
 }
 function read(forceOpen=false) {
@@ -148,7 +154,7 @@ function read(forceOpen=false) {
 function write() {
   const url=searchUrl(location.href,stateFromControls());
   if(url.href!==location.href)history.pushState({},'',url);
-  pageSize=PAGE_STEP;void render();
+  pageSize=PAGE_STEP;void render(undefined,true);
 }
 form.hidden=false;
 form.addEventListener('submit',e=>{e.preventDefault();write();});
@@ -158,7 +164,7 @@ sujet.addEventListener('change',write);
 more.addEventListener('click',()=>{
   const before=new Set(cards.filter(card=>!card.element.hidden).map(card=>card.id||''));
   pageSize+=PAGE_STEP;
-  void render(before);
+  void render(before,true);
 });
 addEventListener('popstate',()=>read(true));
 read(true);

@@ -88,6 +88,7 @@ if(select&&count&&empty&&fallback&&tools){
     if(picker.value)url.searchParams.set('periode',picker.value);else url.searchParams.delete('periode');
     if(url.href!==location.href)history.pushState({},'',url);
     restore();
+    document.dispatchEvent(new CustomEvent('paea:morph',{detail:{state:picker.value?'filtered':'frise'}}));
   });
   addEventListener('popstate',restore);
   restore();

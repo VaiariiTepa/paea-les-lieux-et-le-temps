@@ -1,7 +1,10 @@
 ---
 import {path} from '../lib';
 import '../styles/atlas.css';
+import '../styles/morph.css';
+import {pathOf,silhouette} from '../paper-motion.mjs';
 const {title='Paea, les lieux et le temps',section='',index=false}=Astro.props;
+const paperState=section||(index?'recit':'home');
 const links=[['explorer/','Quartiers','explorer'],['frise/','Époques','frise'],['themes/','Thèmes','themes'],['recherche/','Rechercher','recherche']];
 ---
 <!doctype html>
@@ -17,6 +20,7 @@ const links=[['explorer/','Quartiers','explorer'],['frise/','Époques','frise'],
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header class="top"><div class="wrap top-inner">
+<div class="route-paper" data-paper-host data-paper-state={paperState} aria-hidden="true"><svg viewBox="0 0 100 80" preserveAspectRatio="none" focusable="false"><path data-paper-form d={pathOf(silhouette(paperState))}/></svg></div>
 <a href={path()} class="brand"><span class="seal" aria-hidden="true">✣</span><span><strong>Paea</strong><small>Les lieux et le temps</small></span></a>
 <nav aria-label="Navigation principale">{links.map(([p,label,key])=><a href={path(p)} aria-current={section===key?'page':undefined}>{label}</a>)}</nav>
 <button id="theme-toggle" class="theme" type="button" aria-label="Mode nuit" aria-pressed="false"><span aria-hidden="true">☾</span></button>
@@ -27,11 +31,15 @@ const links=[['explorer/','Quartiers','explorer'],['frise/','Époques','frise'],
 </main>
 <footer data-pagefind-ignore><div class="wrap footer-inner"><p><strong>Paea Voyages à travers le temps</strong><br><small>Prototype indépendant · Faufaa Tumu no Paea</small></p><a href={path('methode/')}>Méthode et crédits</a></div></footer>
 <script>
+import {connectPaperMotion} from '../paper-motion.mjs';
 const html=document.documentElement;
+const paper=document.querySelector<SVGPathElement>('[data-paper-form]');
+if(paper)connectPaperMotion(paper,paper.closest<HTMLElement>('.route-paper')?.dataset.paperState||'home');
+for(const accent of document.querySelectorAll<SVGPathElement>('[data-context-paper]'))connectPaperMotion(accent,accent.closest<HTMLElement>('[data-paper-host]')?.dataset.paperState||'home');
 const toggle=document.querySelector<HTMLButtonElement>('#theme-toggle');
 const matcher=matchMedia('(prefers-color-scheme: dark)');
 function label(){const on=html.dataset.theme ? html.dataset.theme==='dark' : matcher.matches;toggle?.setAttribute('aria-pressed',String(on));if(toggle){const glyph=toggle.querySelector('span');if(glyph)glyph.textContent=on?'☀':'☾';}}
-toggle?.addEventListener('click',()=>{let n=toggle.getAttribute('aria-pressed')==='true'?'light':'dark';html.dataset.theme=n;try{localStorage.setItem('paea-theme',n)}catch{}label();});
+toggle?.addEventListener('click',()=>{let n=toggle.getAttribute('aria-pressed')==='true'?'light':'dark';html.dataset.theme=n;try{localStorage.setItem('paea-theme',n)}catch{}label();document.dispatchEvent(new CustomEvent('paea:morph',{detail:{state:n}}));});
 matcher.addEventListener('change',label);label();
 
 // Preserve a specific result on returning from a story, not a generic page scroll.
@@ -39,7 +47,8 @@ const mount=html.dataset.base||'/';
 const returnRoutes=new Set([mount,mount+'recherche/',mount+'frise/',mount+'themes/']);
 if(returnRoutes.has(location.pathname)){
  const key='paea-result-return';
- const links=()=>Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href]')).filter(a=>new URL(a.href).pathname.startsWith(mount+'recits/'));
+ 
+const links=()=>Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href]')).filter(a=>new URL(a.href).pathname.startsWith(mount+'recits/'));
  for(const link of links())link.addEventListener('click',event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;try{sessionStorage.setItem(key,JSON.stringify({from:location.pathname+location.search+location.hash,story:new URL(link.href).pathname,y:window.scrollY}));}catch{}});
  function restoreResult(){try{
   const state=JSON.parse(sessionStorage.getItem(key)||'null');

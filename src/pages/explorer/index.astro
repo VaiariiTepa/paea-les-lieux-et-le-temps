@@ -1,5 +1,5 @@
 ---
-import Shell from '../../layouts/Shell.astro';import StoryWindow from '../../components/StoryWindow.astro';import StoryCard from '../../components/StoryCard.astro';import {data,path} from '../../lib';
+import Shell from '../../layouts/Shell.astro';import MorphAccent from '../../components/MorphAccent.astro';import StoryWindow from '../../components/StoryWindow.astro';import StoryCard from '../../components/StoryCard.astro';import {data,path} from '../../lib';
 ---
 <Shell title="Mon quartier" section="explorer">
 <header class="page-head"><p class="eyebrow">01 / LES LIEUX</p><h1>Mon quartier</h1><p class="lead">Choisis un quartier pour voir ses récits.</p></header>
@@ -18,7 +18,7 @@ import Shell from '../../layouts/Shell.astro';import StoryWindow from '../../com
 <p id="zone-status" role="status" aria-live="polite" class="zone-status"></p>
 <p id="zone-intro" class="zone-intro" hidden>Les récits apparaissent ici après ton choix. <a href={path('recherche/')}>Parcourir tous les récits</a></p>
 <div id="recits-quartiers">
-{[...data.neighborhoods,{id:'non-localise',name:'Lieu non localisé',description:'Un récit peut être consulté même si sa localisation reste inconnue.'}].map(n=><section class="entry district-stories" id={n.id} data-district={n.id}><h2 tabindex="-1" data-zone-title>{n.name}</h2><p>{n.description}</p><StoryWindow id={n.id} label={n.name}>{data.stories.filter(s=>(s.neighborhood||'non-localise')===n.id).map(story=><StoryCard story={story}/>)}</StoryWindow></section>)}
+{[...data.neighborhoods,{id:'non-localise',name:'Lieu non localisé',description:'Un récit peut être consulté même si sa localisation reste inconnue.'}].map(n=><section class="entry district-stories" id={n.id} data-district={n.id}><h2 tabindex="-1" data-zone-title class="morph-heading">{n.name}<MorphAccent state="map"/></h2><p>{n.description}</p><StoryWindow id={n.id} label={n.name}>{data.stories.filter(s=>(s.neighborhood||'non-localise')===n.id).map(story=><StoryCard story={story}/>)}</StoryWindow></section>)}
 </div>
 <script>
 const valid=[...document.querySelectorAll<HTMLElement>('[data-district]')].map(e=>e.dataset.district);
@@ -31,9 +31,9 @@ const defaults=matchMedia('(max-width: 640px)');
 function getMode(){const mode=new URL(location.href).searchParams.get('vue');return mode==='map'||mode==='list'?mode:defaults.matches?'list':'map';}
 function setMode(){const mode=getMode();if(map)map.hidden=mode!=='map';if(list)list.hidden=mode!=='list';modeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===mode)));}
 if(modeControls)modeControls.hidden=false;
-modeButtons.forEach(b=>b.addEventListener('click',()=>{const url=new URL(location.href);url.searchParams.set('vue',b.dataset.view||'list');if(url.href!==location.href)history.replaceState({},'',url);setMode();}));
+modeButtons.forEach(b=>b.addEventListener('click',()=>{const url=new URL(location.href);url.searchParams.set('vue',b.dataset.view||'list');if(url.href!==location.href)history.replaceState({},'',url);setMode();document.dispatchEvent(new CustomEvent('paea:morph',{detail:{state:getMode()}}));}));
 defaults.addEventListener('change',setMode);setMode();
-document.querySelectorAll<HTMLAnchorElement>('[data-picker]').forEach(link=>link.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();const id=link.dataset.picker||'';const url=new URL(location.href);url.hash='';if(id)url.searchParams.set('quartier',id);else url.searchParams.delete('quartier');if(url.href!==location.href) history.pushState({},'',url);filter(id,true);}));
+document.querySelectorAll<HTMLAnchorElement>('[data-picker]').forEach(link=>link.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();const id=link.dataset.picker||'';const url=new URL(location.href);url.hash='';if(id)url.searchParams.set('quartier',id);else url.searchParams.delete('quartier');if(url.href!==location.href) history.pushState({},'',url);filter(id,true);document.dispatchEvent(new CustomEvent('paea:morph',{detail:{state:id?'filtered':getMode(),variant:id}}));}));
 function restore(){filter(loc());try{const key='paea-map-return';const item=JSON.parse(sessionStorage.getItem(key)||'null');if(item?.url===location.pathname+location.search){const link=document.getElementById('lien-'+item.id);if(link){sessionStorage.removeItem(key);requestAnimationFrame(()=>{window.scrollTo(0,item.y);link.focus({preventScroll:true});});}}}catch{}}
 document.querySelectorAll<HTMLAnchorElement>('[data-return-id]').forEach(l=>l.addEventListener('click',()=>{try{sessionStorage.setItem('paea-map-return',JSON.stringify({url:location.pathname+location.search,id:l.dataset.returnId,y:scrollY}));}catch{}}));
 addEventListener('pageshow',restore);addEventListener('popstate',()=>{setMode();filter(loc());});filter(loc());
