@@ -27,6 +27,11 @@ export function searchUrl(original, {query, district, theme}) {
   return url;
 }
 
+/** Send the same stable IDs as the Pagefind story facets. */
+export function pagefindFilters({ district, theme }) {
+  return { ...(district ? { district } : {}), ...(theme ? { theme } : {}) };
+}
+
 /** Ignore external URLs, fragments and spelling differences in Pagefind's static paths. */
 export function pagefindStoryId(value, origin, root) {
   if (typeof value !== 'string' || !value) return null;

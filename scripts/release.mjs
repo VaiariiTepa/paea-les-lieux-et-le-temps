@@ -18,7 +18,7 @@ const BASE_ROUTES = [
 const CORE_SEARCH = [
   'pagefind/pagefind-entry.json','pagefind/pagefind.js','pagefind/wasm.fr.pagefind',
 ];
-const EXTRA_SEARCH = /^pagefind\/(?:wasm\.(?:fr|unknown)\.pagefind|pagefind\.(?:fr|unknown)_[a-f\d]+\.pf_meta|fragment\/(?:fr|unknown)_[a-f\d]+\.pf_fragment|index\/(?:fr|unknown)_[a-f\d]+\.pf_index|pagefind-(?:worker|highlight|ui|component-ui|modular-ui)\.(?:js|css))$/u;
+const EXTRA_SEARCH = /^pagefind\/(?:wasm\.(?:fr|unknown)\.pagefind|pagefind\.(?:fr|unknown)_[a-f\d]+\.pf_meta|fragment\/(?:fr|unknown)_[a-f\d]+\.pf_fragment|index\/(?:fr|unknown)_[a-f\d]+\.pf_index|filter\/(?:fr|unknown)_[a-f\d]+\.pf_filter|pagefind-(?:worker|highlight|ui|component-ui|modular-ui)\.(?:js|css))$/u;
 const BUNDLE = /^_astro\/[\w.-]+\.(?:css|m?js|woff2|svg|webp|png|avif)$/u;
 const ART = /^assets\/[\w-]+\.(?:webp|png|avif|woff2)$/u;
 const BAD_PAYLOAD = /(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:ghp_|github_pat_|sk-(?:proj-|live-|test-))[A-Za-z0-9_-]{10,}|(?:^|["'\s])(?:file:\/\/|\/workspace\/(?:scratch|shared)\/|\/home\/agent\/))/imu;
@@ -45,7 +45,7 @@ async function scan(root, data, release) {
       const key = prefix + entry.name;
       const filename = resolve(dir,entry.name);
       if (entry.isDirectory()) {
-        if (!/^(?:_astro|assets|explorer|frise|methode|pagefind|recherche|recits|themes|pagefind\/(?:fragment|index)|recits\/[a-z\d-]+)$/u.test(key)) abort('Dossier non prévu : '+key);
+        if (!/^(?:_astro|assets|explorer|frise|methode|pagefind|recherche|recits|themes|pagefind\/(?:fragment|index|filter)|recits\/[a-z\d-]+)$/u.test(key)) abort('Dossier non prévu : '+key);
         await inspect(filename,key+'/');
         continue;
       }

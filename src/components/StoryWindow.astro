@@ -1,0 +1,51 @@
+---
+const {id,label}=Astro.props;
+---
+<div class="story-window" data-story-window={id}>
+  <div class="story-grid" data-window-items><slot/></div>
+  <div class="window-tools" hidden data-window-tools>
+    <p data-window-count aria-live="polite"></p>
+    <button type="button" class="secondary" data-window-more aria-label={'Afficher plus de récits : '+label}>Afficher plus</button>
+  </div>
+</div>
+<script>
+const perPage=12;
+function setup(windowEl:HTMLElement){
+ const id=windowEl.dataset.storyWindow;
+ const region=windowEl.querySelector<HTMLElement>('[data-window-items]');
+ const tools=windowEl.querySelector<HTMLElement>('[data-window-tools]');
+ const count=windowEl.querySelector<HTMLElement>('[data-window-count]');
+ const button=windowEl.querySelector<HTMLButtonElement>('[data-window-more]');
+ if(!id||!region||!tools||!count||!button)return;
+ const cards=Array.from(region.children).filter((item):item is HTMLElement=>item instanceof HTMLElement);
+ if(cards.length<=perPage)return;
+ let shown=perPage;
+ function render(){
+  cards.forEach((card,index)=>card.hidden=index>=shown);
+  tools!.hidden=false;
+  count!.textContent=Math.min(shown,cards.length)+' récits affichés sur '+cards.length;
+  button!.hidden=shown>=cards.length;
+ }
+ function restore(){
+  const previous=history.state?.paeaStoryWindow?.[id!];
+  shown=Number.isSafeInteger(previous)?Math.max(perPage,Math.min(cards.length,previous)):perPage;
+  render();
+ }
+ button.addEventListener('click',()=>{
+   const firstNew=cards[shown];
+   shown=Math.min(shown+perPage,cards.length);
+   const old=history.state||{};
+   history.replaceState({...old,paeaStoryWindow:{...old.paeaStoryWindow,[id]:shown}},'',location.href);
+   render();
+   firstNew?.querySelector<HTMLAnchorElement>('a[href]')?.focus();
+ });
+ restore();
+ addEventListener('pageshow',restore);
+ addEventListener('popstate',restore);
+}
+for(const el of document.querySelectorAll<HTMLElement>('[data-story-window]'))setup(el);
+</script>
+<style>
+.window-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.75rem;border-top:1px solid var(--line);padding-top:.44rem}
+.window-tools p{font-size:.88rem;color:var(--sub);font-weight:720}
+</style>

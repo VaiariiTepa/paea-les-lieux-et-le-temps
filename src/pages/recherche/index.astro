@@ -29,9 +29,9 @@ const index=data.stories.map(s=>({
 <button id="more-body-results" class="secondary" type="button" hidden>Voir plus de résultats</button>
 <noscript><p>La recherche demande JavaScript. Tous les récits restent accessibles ci-dessous ou depuis <a href={path('explorer/')}>les quartiers</a>.</p></noscript>
 <script>
-import { normalizeSearch, pagefindStoryId, rankStories, readSearchState, searchUrl } from '../../search.mjs';
+import { normalizeSearch, pagefindFilters, pagefindStoryId, rankStories, readSearchState, searchUrl } from '../../search.mjs';
 type SearchResult = { data(): Promise<{url:string}> };
-type Pagefind = { options(options:{baseUrl:string}): Promise<void>; search(query:string):Promise<{results:SearchResult[]}> };
+type Pagefind = { options(options:{baseUrl:string}): Promise<void>; search(query:string,options:{filters:Record<string,string>}):Promise<{results:SearchResult[]}> };
 const form=document.querySelector<HTMLFormElement>('#atlas-search')!;
 const q=document.querySelector<HTMLInputElement>('#q')!;
 const lieu=document.querySelector<HTMLSelectElement>('#lieu')!;
@@ -57,7 +57,8 @@ const validDistricts=Array.from(lieu.options,o=>o.value);
 const validThemes=Array.from(sujet.options,o=>o.value);
 const stateFromControls=()=>({query:q.value.trim().slice(0,160),district:lieu.value,theme:sujet.value});
 let revision=0;
-let pageSize=24;
+const PAGE_STEP=12;
+let pageSize=PAGE_STEP;
 let pagefind:Promise<Pagefind>|undefined;
 function load() {
   if (!pagefind) {
@@ -66,11 +67,13 @@ function load() {
   }
   return pagefind;
 }
-async function fullText(query:string, limit:number) {
+async function fullText(state:ReturnType<typeof stateFromControls>, limit:number) {
   const p=await load();
+  const {query}=state;
+  const options={filters:pagefindFilters(state)};
   const folded=normalizeSearch(query);
-  let full=await p.search(query);
-  if(!full.results.length&&folded!==query.toLowerCase()) full=await p.search(folded);
+  let full=await p.search(query,options);
+  if(!full.results.length&&folded!==query.toLowerCase()) full=await p.search(folded,options);
   const fragmentRanks=new Map<string,number>();
   const fragments=await Promise.allSettled(full.results.slice(0,limit).map(r=>r.data()));
   fragments.forEach((item,i)=>{
@@ -85,18 +88,30 @@ async function bounded<T>(promise:Promise<T>):Promise<T> {
   try{return await Promise.race([promise,new Promise<never>((_,reject)=>{timer=window.setTimeout(()=>reject(new Error('Délai de réponse de la recherche')),3500);})]);}
   finally{window.clearTimeout(timer);}
 }
-function display(state:ReturnType<typeof stateFromControls>, bodyRanks:Map<string,number>, loading:boolean) {
+function display(state:ReturnType<typeof stateFromControls>, bodyRanks:Map<string,number>, loading:boolean, pendingBody=false) {
   const ranked=rankStories(cards,state,bodyRanks);
-  const matches=new Set(ranked.map(card=>card.id));
+  const shown=ranked.slice(0,pageSize);
+  const matches=new Set(shown.map(card=>card.id));
   for(const card of cards)card.element.hidden=!matches.has(card.id);
-  ranked.forEach((card,index)=>{
+  shown.forEach((card,index)=>{
     const current=results.children[index];
     if (current!==card.element) results.insertBefore(card.element,current??null);
   });
-  status.textContent=loading?'Recherche dans les récits…':ranked.length===0?'Aucun résultat.':ranked.length===1?'1 récit':`${ranked.length} récits`;
-  empty.hidden=loading||ranked.length>0;
+  const moreResults=pendingBody||ranked.length>shown.length;
+  if(loading)status.textContent='Recherche dans les récits…';
+  else if(!shown.length)status.textContent=moreResults?'Aucun résultat dans cette série.':'Aucun résultat.';
+  else if(moreResults)status.textContent=shown.length+' récits affichés';
+  else status.textContent=shown.length===1?'1 récit':shown.length+' récits';
+  empty.hidden=loading||shown.length>0||moreResults;
+  return moreResults;
 }
-async function render() {
+function focusAfterMore(before:Set<string>|undefined){
+  if(!before)return;
+  const firstNew=Array.from(results.children).find(el=>el instanceof HTMLElement&&!el.hidden&&!before.has(el.dataset.id||''));
+  const target=firstNew?.querySelector<HTMLElement>('h3 a')??(!more.hidden?more:document.getElementById('result-title'));
+  target?.focus();
+}
+async function render(before?:Set<string>) {
   const turn=++revision, state=stateFromControls();
   const count=Number(Boolean(state.district))+Number(Boolean(state.theme));
   const activeLabels=[state.district?lieu.selectedOptions[0]?.textContent:'',state.theme?sujet.selectedOptions[0]?.textContent:''].filter(Boolean);
@@ -108,40 +123,43 @@ async function render() {
   limited.hidden=true;
   const needsBody=Boolean(normalizeSearch(state.query));
   results.setAttribute('aria-busy',String(needsBody));
-  display(state,new Map(),needsBody);
-  if(!needsBody)return;
+  const hasMore=display(state,new Map(),needsBody);
+  if(!needsBody){more.hidden=!hasMore;focusAfterMore(before);return;}
   try {
-    const found=await bounded(fullText(state.query,pageSize));
+    const found=await bounded(fullText(state,pageSize));
     if(turn!==revision)return;
-    display(state,found.ranks,false);
+    more.hidden=!display(state,found.ranks,false,found.total>pageSize);
     limited.hidden=!found.incomplete;
-    more.hidden=found.total<=pageSize;
   } catch {
     if(turn!==revision)return;
-    display(state,new Map(),false);
+    more.hidden=!display(state,new Map(),false);
     if(!empty.hidden){empty.hidden=true;status.textContent='Aucun résultat dans les titres et résumés.';}
     limited.hidden=false;
   } finally {
-    if(turn===revision)results.setAttribute('aria-busy','false');
+    if(turn===revision){results.setAttribute('aria-busy','false');focusAfterMore(before);}
   }
 }
 function read(forceOpen=false) {
   const state=readSearchState(location.href,validDistricts,validThemes);
   q.value=state.query;lieu.value=state.district;sujet.value=state.theme;
   if(forceOpen&&(state.district||state.theme))details.open=true;
-  pageSize=24;void render();
+  pageSize=PAGE_STEP;void render();
 }
 function write() {
   const url=searchUrl(location.href,stateFromControls());
   if(url.href!==location.href)history.pushState({},'',url);
-  pageSize=24;void render();
+  pageSize=PAGE_STEP;void render();
 }
 form.hidden=false;
 form.addEventListener('submit',e=>{e.preventDefault();write();});
 form.addEventListener('reset',e=>{e.preventDefault();q.value='';lieu.value='';sujet.value='';details.open=false;write();q.focus();});
 lieu.addEventListener('change',write);
 sujet.addEventListener('change',write);
-more.addEventListener('click',()=>{pageSize+=24;document.getElementById('result-title')?.focus();void render();});
+more.addEventListener('click',()=>{
+  const before=new Set(cards.filter(card=>!card.element.hidden).map(card=>card.id||''));
+  pageSize+=PAGE_STEP;
+  void render(before);
+});
 addEventListener('popstate',()=>read(true));
 read(true);
 </script>

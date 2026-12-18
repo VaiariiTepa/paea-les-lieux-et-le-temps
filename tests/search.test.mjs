@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeSearch, pagefindStoryId, rankStories, readSearchState, searchUrl } from '../src/search.mjs';
+import { normalizeSearch, pagefindFilters, pagefindStoryId, rankStories, readSearchState, searchUrl } from '../src/search.mjs';
 
 const cards = [
   {id:'trucks',district:'tiapa',theme:'routes',title:'Les trucks',summary:'Un trajet ancien',place:'Tiapa',aliases:'',themeLabel:'Transports'},
@@ -42,4 +42,11 @@ test('deep link loads known filters and clears only app-owned parameters',()=>{
   assert.deepEqual(readSearchState(original,['maraa'],['routes']),state('MaraĻa','maraa',''));
   assert.equal(searchUrl(original,state('')).href,'https://example.test/recherche/?utm_source=exemple');
   assert.equal(searchUrl(original,state('x'.repeat(200))).searchParams.get('q').length,160);
+});
+
+
+test('full-text facets only send selected stable IDs, including non-localized stories',()=>{
+  assert.deepEqual(pagefindFilters(state('sentineltiare','maraa','memoire')),{district:'maraa',theme:'memoire'});
+  assert.deepEqual(pagefindFilters(state('maraa','non-localise')),{district:'non-localise'});
+  assert.deepEqual(pagefindFilters(state('ancien')),{});
 });

@@ -38,3 +38,10 @@ Référence : *Tactile Diorama Studio* de Paea. Les surfaces papier structurent 
 ## Architecture retenue
 
 Pas de backend HTTP, de connexion, de base hébergée, de traceur ni de PWA. Les opérations sensibles sont en amont : sélection, validation du lot, compilation et publication statique. Préférer un seul parcours « quartier → récit → source → retour » solide à des ajouts comme comptes, recommandations, carte plein écran ou favoris multi-appareils.
+
+## Revue 4 : répétition sur 400 fiches artificielles
+
+- Le premier essai reproduit un faux « Aucun résultat » sur un mot présent uniquement dans le corps du récit attendu : le quartier et le thème étaient appliqués après la sélection de 24 des résultats généraux. Les filtres Pagefind s’appliquent maintenant avant la sélection ; la fiche attendue ressort dans trois essais.
+- Les résultats de recherche et les cartes de quartier ou de thème s’affichent par groupes de 12. Au clavier, « Afficher plus » donne le focus au premier élément ajouté. Le retour à la liste retrouve le lien ouvert et, pour le quartier testé, les 24 éléments déjà révélés. Les liens statiques restent consultables sans JavaScript.
+- Simulation Chromium, 390 × 844 px, processeur ralenti quatre fois, latence 150 ms et débit 1,6 Mbit/s : sur trois essais, médiane de recherche large à froid de 2,37 à 2,08 s. Sur ce scénario, 42 chargements de fragments plutôt que 147 sur les trois suites comparables. Les cartes restent prérendues dans le HTML : environ 239 ko non comprimés dans le jeu de recherche mesuré. Les 12 éléments visibles réduisent l’effort de lecture, pas la taille initiale de ce HTML.
+- Le générateur isolé et la recette browser sont reproductibles. Leur sortie à 400 fiches n’est pas publiée, et le préparateur de publication refuse ce lot. Les tests sur téléphones physiques et la validation des droits d’un premier paquet réel restent distincts.

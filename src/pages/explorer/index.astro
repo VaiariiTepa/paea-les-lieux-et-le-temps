@@ -1,5 +1,5 @@
 ---
-import Shell from '../../layouts/Shell.astro';import StoryCard from '../../components/StoryCard.astro';import {data,path} from '../../lib';
+import Shell from '../../layouts/Shell.astro';import StoryWindow from '../../components/StoryWindow.astro';import StoryCard from '../../components/StoryCard.astro';import {data,path} from '../../lib';
 ---
 <Shell title="Mon quartier" section="explorer">
 <header class="page-head"><p class="eyebrow">01 / LES LIEUX</p><h1>Mon quartier</h1><p class="lead">Choisis un quartier pour voir ses récits.</p></header>
@@ -18,7 +18,7 @@ import Shell from '../../layouts/Shell.astro';import StoryCard from '../../compo
 <p id="zone-status" role="status" aria-live="polite" class="zone-status"></p>
 <p id="zone-intro" class="zone-intro" hidden>Les récits apparaissent ici après ton choix. <a href={path('recherche/')}>Parcourir tous les récits</a></p>
 <div id="recits-quartiers">
-{[...data.neighborhoods,{id:'non-localise',name:'Lieu non localisé',description:'Un récit peut être consulté même si sa localisation reste inconnue.'}].map(n=><section class="entry district-stories" id={n.id} data-district={n.id}><h2 tabindex="-1" data-zone-title>{n.name}</h2><p>{n.description}</p><div class="story-grid">{data.stories.filter(s=>(s.neighborhood||'non-localise')===n.id).map(story=><StoryCard story={story}/>)}</div></section>)}
+{[...data.neighborhoods,{id:'non-localise',name:'Lieu non localisé',description:'Un récit peut être consulté même si sa localisation reste inconnue.'}].map(n=><section class="entry district-stories" id={n.id} data-district={n.id}><h2 tabindex="-1" data-zone-title>{n.name}</h2><p>{n.description}</p><StoryWindow id={n.id} label={n.name}>{data.stories.filter(s=>(s.neighborhood||'non-localise')===n.id).map(story=><StoryCard story={story}/>)}</StoryWindow></section>)}
 </div>
 <script>
 const valid=[...document.querySelectorAll<HTMLElement>('[data-district]')].map(e=>e.dataset.district);

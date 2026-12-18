@@ -1,8 +1,8 @@
 ---
-import Shell from '../../layouts/Shell.astro';import StoryCard from '../../components/StoryCard.astro';import {data} from '../../lib';
+import Shell from '../../layouts/Shell.astro';import StoryWindow from '../../components/StoryWindow.astro';import StoryCard from '../../components/StoryCard.astro';import {data} from '../../lib';
 ---
 <Shell title="Les thèmes" section="themes">
 <header class="page-head"><p class="eyebrow">03 / LA VIE QUOTIDIENNE</p><h1>Les thèmes</h1><p class="lead">Une autre façon de parcourir les lieux, en suivant un fil qui te parle.</p></header>
 <nav class="chips panel" aria-label="Sommaire des thèmes">{data.themes.map(t=><a href={'#'+t.id}><span aria-hidden="true">{t.icon}</span> {t.name}</a>)}</nav>
-{data.themes.map(t=><section class="entry" id={t.id}><h2>{t.name}</h2><p>{t.description}</p><div class="story-grid">{data.stories.filter(s=>s.theme===t.id).map(story=><StoryCard story={story}/>)}</div></section>)}
+{data.themes.map(t=><section class="entry" id={t.id}><h2>{t.name}</h2><p>{t.description}</p><StoryWindow id={t.id} label={t.name}>{data.stories.filter(s=>s.theme===t.id).map(story=><StoryCard story={story}/>)}</StoryWindow></section>)}
 </Shell>
