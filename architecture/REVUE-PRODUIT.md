@@ -19,6 +19,10 @@ Une fiche de récit n’est pas toujours ouverte depuis la carte. La deuxième p
 
 Dans la recette Chromium de la frise à 320 × 568 px, le début du premier récit est passé de 718 à 424 px grâce à la coque compacte et au nouveau regroupement. Le titre est désormais lisible sans défilement. Ce sont des mesures de mise en page, pas un test d’usage auprès d’habitants.
 
+## Revue 3 : première réponse visible sur petit écran
+
+Le test à 320 × 568 px a montré que le champ de recherche était devenu visible mais pas le premier résultat. La dernière passe supprime les libellés visibles en double (en conservant le libellé au lecteur d’écran), réduit l’espace entre champ et filtres, et aligne le nombre de résultats avec leur titre. La recette bloque désormais si le premier lien n’est pas entièrement visible à cette taille dans l’état initial.
+
 ## Direction graphique
 
 Référence : *Tactile Diorama Studio* de Paea. Les surfaces papier structurent l’orientation, l’argile distingue l’action, la porcelaine privilégie la lecture. Les animations ne portent aucune information indispensable. Sur les petits écrans, priorité à la lecture et aux cibles : ne pas réduire la hauteur d’un bouton pour résoudre un manque d’espace. Les SVG de la démo sont originaux et schématiques ; le ZIP de référence ne fait pas partie du dépôt.

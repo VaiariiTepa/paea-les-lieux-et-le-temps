@@ -8,9 +8,9 @@ const index=data.stories.map(s=>({
 }));
 ---
 <Shell title="Rechercher" section="recherche">
-<header class="page-head"><p class="eyebrow">INDEX DE L’ATLAS</p><h1>Rechercher</h1><p class="lead">Un quartier, un thème ou un mot du récit.</p></header>
+<header class="page-head search-head"><h1>Rechercher</h1></header>
 <form id="atlas-search" method="get" class="panel search-form search-tool" role="search" aria-label="Chercher dans les récits" action={path('recherche/')} hidden>
-  <label for="q">Chercher un nom ou un mot</label>
+  <label for="q" class="sr">Chercher un nom ou un mot</label>
   <div class="search-row"><input type="search" id="q" name="q" maxlength="160" placeholder="Ex. Maraʻa, école, trucks" aria-describedby="search-tip"/><button class="cta" type="submit">Chercher</button></div>
   <p id="search-tip" class="search-tip">Avec ou sans macron ou ʻokina.</p>
   <details id="refinements">
@@ -22,8 +22,7 @@ const index=data.stories.map(s=>({
   </details>
   <div id="active-search" class="active-search" hidden><span id="filter-summary"></span><button class="secondary" type="reset">Effacer les filtres</button></div>
 </form>
-<h2 id="result-title" class="result-heading" tabindex="-1">Récits de démonstration</h2>
-<p id="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="search-result-bar"><h2 id="result-title" class="result-heading" tabindex="-1">Récits d’essai</h2><p id="search-status" role="status" aria-live="polite" aria-atomic="true"></p></div>
 <p id="search-limited" hidden>Le texte intégral ne répond pas. Les titres et résumés restent consultables.</p>
 <div id="search-results" class="story-grid" aria-busy="false">{index.map(s=><article class="story" data-id={s.id} data-district={s.district} data-theme={s.theme} data-theme-label={s.themeLabel} data-aliases={s.aliases}><div class="meta"><span class="search-place">{s.place}</span><span>{s.period}</span></div><h3><a href={s.url}>{s.title}</a></h3><p class="search-description">{s.summary}</p></article>)}</div>
 <div id="search-empty" class="panel search-empty" hidden><p>Aucun résultat. Essaie un mot plus court ou un autre quartier.</p><a href={path('explorer/')}>Explorer les quartiers</a></div>
@@ -147,12 +146,12 @@ addEventListener('popstate',()=>read(true));
 read(true);
 </script>
 <style>
-.search-tool{display:block;margin-bottom:1.6rem}
+.search-tool{display:block;margin-bottom:.78rem}.search-head{padding-bottom:.65rem}.search-result-bar{display:flex;align-items:baseline;justify-content:space-between;gap:.45rem .7rem;flex-wrap:wrap}.search-result-bar #search-status{color:var(--sub);font-size:.85rem;text-align:right}
 .search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.65rem}
 .search-row input{width:100%;min-width:0}
 .search-row button{white-space:nowrap}
-.search-tip{font-size:.87rem;color:var(--muted,var(--ink));margin:.55rem 0 .25rem}
-#refinements{margin-top:.6rem}
+.search-tip{font-size:.84rem;color:var(--sub);margin:.35rem 0 0}
+#refinements{margin-top:.2rem}
 #refinements summary{cursor:pointer;min-height:48px;padding:.65rem 0;font-weight:700}
 #filters-badge{margin-inline-start:.35rem;border:1px solid currentColor;border-radius:1rem;padding:.03rem .36rem;font-size:.75rem}
 .filter-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;padding-block:.15rem .45rem}

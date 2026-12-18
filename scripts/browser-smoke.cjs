@@ -224,6 +224,11 @@ async function verifySearch(page) {
         assert.ok(bounds&&bounds.y+bounds.height<=568,'Mobile home action below first viewport');
         await shot(m,'Paea-accueil-mobile');
       }
+      if(key==='recherche/'){
+        const hit=m.locator('#search-results a').first();
+        const bounds=await hit.boundingBox();
+        assert.ok(bounds&&bounds.y+bounds.height<=568,'First search result below first mobile viewport: '+JSON.stringify(bounds));
+      }
       if (key==='explorer/') {
         assert.equal(await m.locator('#paea-zone-list').isVisible(),true,'List should be the default on a small screen');
         assert.equal(await m.locator('#paea-zone-map').isVisible(),false,'Do not display repeated choices simultaneously');
