@@ -22,5 +22,5 @@ Pour signaler un défaut du prototype, noter la route, la taille d'écran et les
 ## Recette et préparation d'une publication
 - `npm test` vérifie le lot, ses chemins et la recherche.
 - Recompiler, puis `npm run release:stage -- /tmp/paea-sortie-neuve` et `npm run release:verify -- /tmp/paea-sortie-neuve`. La destination doit être absente. Le manifeste inventorie les fichiers et leurs SHA-256.
-- Sur GitHub, choisir GitHub Actions comme source de Pages, puis déclencher « Publier la démo Paea » dans Actions. Ce workflow reconstruit et valide le lot depuis le commit choisi avant de le publier. Le dossier `docs/` conserve un exemplaire vérifié, utilisable en secours seul. Pas de publication automatique à chaque envoi.
+- La configuration active de GitHub Pages publie le lot vérifié dans `main:/docs`. Préparer le lot, vérifier le manifeste et remplacer les anciens fichiers compilés avant l’envoi. Le workflow « Publier la démo Paea » est disponible si la source Pages passe à GitHub Actions : il reconstruit et vérifie le lot, puis publie sur déclenchement manuel. Ce workflow n’est pas la source active.
 - Voir [la revue produit et les conditions d’un premier lot réel](architecture/REVUE-PRODUIT.md).
